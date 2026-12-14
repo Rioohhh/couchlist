@@ -186,7 +186,7 @@ button.danger{border-color:var(--bad);color:#ff8b8b}button.danger:hover{backgrou
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const api=(u,o)=>fetch(u,o).then(r=>{if(r.status===401){showLogin();return new Promise(()=>{})}
-  return r.json().catch(()=>{const m='De server gaf een fout ('+r.status+'). Probeer het zo nog eens.';toast(m);return {ok:false,error:m}})});
+  return r.json().then(j=>{if(r.status===403&&j.pin)toast(j.error);return j},()=>{const m='De server gaf een fout ('+r.status+'). Probeer het zo nog eens.';toast(m);return {ok:false,error:m}})});
 let toastT;
 function toast(msg,undo){
   let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
@@ -254,46 +254,43 @@ const ICON={seen:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),want:svg('<path d="M1
 const STNAME={seen:'Gezien',want:'Mijn lijst',ignore:'Genegeerd',bezig:'Bezig'};
 
 async function loadMeta(){S.meta=await api('/api/meta');if(!S.auth)S.auth={};try{const d=await api('/api/providers');S.nprov=(d.providers||[]).length}catch(e){}renderHead()}
-// Indeling van het zijmenu. Pagina's die hier niet in staan (nieuwe uitbreidingen) komen onder Overig.
+// Indeling van het menu: vier onderdelen, de pagina's daarbinnen zijn tabbladen boven de inhoud.
+// Pagina's die hier niet in staan (nieuwe uitbreidingen) komen onder Beheer.
 const NAV=[
-  ['Kijken',['nieuw','aanbevolen','vod','series','gids']],
-  ['Mijn kijken',['verder','playlists']],
-  ['Wensen',['watch']],
-  ['Inzicht',['overzicht']],
-  ['Beheer',['cats','kijkers','genegeerd']]];
-const FOOT=['set'];
+  ['ontdekken','Ontdekken','nieuw',['nieuw','vod','series','aanbevolen']],
+  ['mijn','Mijn kijken','verder',['verder','agenda','volgen','playlists','watch']],
+  ['live','Gids','gids',['gids']],
+  ['beheer','Beheer','set',['set','cats','kijkers','genegeerd','overzicht']]];
+const HIDDEN=['help','ontdek','statistieken'];
 const ICONS={nieuw:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/><path d="M19 17v4M17 19h4"/></svg>',aanbevolen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>',vod:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>',series:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg>',gids:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12M8 9a5 5 0 0 0 0 6M16 9a5 5 0 0 1 0 6"/><circle cx="12" cy="12" r="1.5"/></svg>',verder:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>',volgen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',agenda:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',playlists:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h9M4 18h9M18 11v7"/><circle cx="16" cy="18" r="2"/></svg>',watch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6"/></svg>',overzicht:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg>',cats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',kijkers:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3 6"/></svg>',genegeerd:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>',help:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>'};
-const TABS=['nieuw','vod','series','verder'];
-// Volgen en Agenda zijn tabbladen van Verder kijken: één plek in het menu.
-const SUB=[['verder','Bezig'],['agenda','Agenda'],['volgen','Gevolgd']];
-const menuView=()=>SUB.some(t=>t[0]===S.view)?'verder':S.view;
-const shut=new Set(JSON.parse(localStorage.getItem('nav_shut')||'[]'));
-let sbHtml='',lastView='';
+let sbHtml='';const lastIn={};
 function allViews(){return [...VIEWS.slice(0,-1),...EXT.views.map(v=>[v.id,v.label]),['set','Instellingen']]}
-function renderSide(){
-  const av=Object.fromEntries(allViews()),placed=new Set([...NAV.flatMap(g=>g[1]),...FOOT,'help','ontdek','statistieken','volgen','agenda']);
-  const groups=[...NAV,['Overig',Object.keys(av).filter(k=>!placed.has(k))]];
-  const cur=menuView();
-  const item=k=>`<button class="sb-i ${cur===k?'on':''}" data-v="${k}" title="${esc(av[k])}" ${cur===k?'aria-current="page"':''}><span class="sb-ic">${ICONS[k]||'•'}</span><span class="sb-l">${esc(av[k])}</span></button>`;
-  // Bij het openen van een pagina klapt haar groep open.
-  if(S.view!==lastView){lastView=S.view;const g=groups.find(g=>g[1].includes(cur));if(g)shut.delete(g[0])}
-  const html=groups.map(([g,ks])=>{const have=ks.filter(k=>av[k]);return have.length?`<div class="sb-g ${shut.has(g)?'shut':''}"><button class="sb-h" data-grp-h="${g}" aria-expanded="${!shut.has(g)}"><span>${g}</span><i>▾</i></button><div class="sb-items">${have.map(item).join('')}</div></div>`:''}).join('');
-  $('#sb-help').classList.toggle('on',S.view==='help');
-  const foot=FOOT.filter(k=>av[k]).map(item).join('');
-  if(html+foot===sbHtml)return;
-  sbHtml=html+foot;$('#sb-main').innerHTML=html;$('#sb-foot').innerHTML=foot;
+function sections(){
+  const av=Object.fromEntries(allViews()),placed=new Set([...NAV.flatMap(g=>g[3]),...HIDDEN]);
+  return NAV.map(([id,label,icon,ks])=>({id,label,icon,pages:[...ks,...(id==='beheer'?Object.keys(av).filter(k=>!placed.has(k)):[])].filter(k=>av[k])})).filter(s=>s.pages.length);
 }
+const sectionOf=v=>sections().find(s=>s.pages.includes(v));
+const target=s=>s.pages.includes(lastIn[s.id])?lastIn[s.id]:s.pages[0];
+function renderSide(){
+  const cur=sectionOf(S.view);if(cur)lastIn[cur.id]=S.view;
+  const html=sections().map(s=>`<button class="sb-i ${cur&&cur.id===s.id?'on':''}" data-v="${target(s)}" title="${esc(s.label)}" ${cur&&cur.id===s.id?'aria-current="page"':''}><span class="sb-ic">${ICONS[s.icon]}</span><span class="sb-l">${esc(s.label)}</span></button>`).join('');
+  $('#sb-help').classList.toggle('on',S.view==='help');
+  if(html===sbHtml)return;
+  sbHtml=html;$('#sb-main').innerHTML=html;
+}
+const PAGE={verder:'Verder kijken',volgen:'Gevolgd'};
 function renderHead(){
   const m=S.meta;
   const av=Object.fromEntries(allViews());
   renderSide();
-  const cur=menuView();
-  $('#ptitle').textContent=cur==='help'?'Help':av[cur]||'';
-  $('#subtabs').innerHTML=cur==='verder'?SUB.filter(([k])=>av[k]).map(([k,n])=>`<button class="chip ${S.view===k?'on':''}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${n}</button>`).join(''):'';
-  $('#tvlist').textContent='Tv-lijst: '+m.profile.name;$('#tvlist').hidden=cur==='set'||cur==='help';
-  document.title=($('#ptitle').textContent?$('#ptitle').textContent+' · ':'')+'IPTV-tracker';
-  const tabs=TABS.filter(k=>av[k]);
-  $('#tabbar').innerHTML=tabs.map(k=>`<button class="${menuView()===k?'on':''}" data-v="${k}"><span>${ICONS[k]}</span>${av[k]}</button>`).join('')+`<button class="${tabs.includes(menuView())?'':'on'}" data-more="1"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Menu</button>`;
+  const cur=sectionOf(S.view);
+  $('#ptitle').textContent=S.view==='help'?'Help':cur?cur.label:av[S.view]||'';
+  const chips=cur&&cur.pages.length>1?cur.pages.map(k=>`<button class="chip ${S.view===k?'on':''}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${esc(PAGE[k]||av[k])}</button>`):[];
+  if(cur&&cur.id==='beheer'&&S.pin&&(!S.pin.set||S.pin.open))chips.push(`<button class="chip" id="pin-set">${S.pin.set?'Pincode wijzigen':'Pincode instellen'}</button>`,...(S.pin.set?['<button class="chip" id="pin-lock">Vergrendelen</button>']:[]));
+  $('#subtabs').innerHTML=chips.join('');
+  $('#tvlist').textContent='Tv-lijst: '+m.profile.name;$('#tvlist').hidden=S.view==='set'||S.view==='help';
+  document.title=(S.view==='help'?'Help · ':av[S.view]?av[S.view]+' · ':'')+'IPTV-tracker';
+  $('#tabbar').innerHTML=sections().map(s=>`<button class="${cur&&cur.id===s.id?'on':''}" data-v="${target(s)}"><span>${ICONS[s.icon]}</span>${s.label}</button>`).join('')+`<button data-more="1"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Meer</button>`;
   const locked=S.auth&&S.auth.required;
   $('#sb-prof').style.display=locked?'none':'';
   $('#prof').innerHTML=m.profiles.map(p=>`<option value="${p.slug}" ${p.slug===m.profile.slug?'selected':''}>${esc(p.name)}</option>`).join('');
@@ -328,8 +325,8 @@ setPin(wantPin());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openSide(false)});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-more]')){openSide(true);return}
-  const h=e.target.closest('[data-grp-h]');
-  if(h){const g=h.dataset.grpH;shut.has(g)?shut.delete(g):shut.add(g);localStorage.setItem('nav_shut',JSON.stringify([...shut]));renderSide();return}
+  if(e.target.id==='pin-set'){changePin();return}
+  if(e.target.id==='pin-lock'){post('/api/pin/lock',{}).then(go);return}
   const v=e.target.closest('[data-v]');
   if(v&&v.closest('#side')&&matchMedia('(hover:none)').matches&&!phone.matches&&!document.body.matches('.sb-pin,.sb-open')){openSide(true);return}
   if(v){openSide(false);if(v.dataset.v==='help'&&S.view!=='help')S.helpFrom=S.view;S.view=v.dataset.v;S.items=[];if(location.hash!=='#'+S.view)history.pushState({v:S.view},'','#'+S.view);go();window.scrollTo(0,0);return}
@@ -345,9 +342,23 @@ async function go(){
     if(S.fview)S.fs[S.fview]=Object.fromEntries(K.map(k=>[k,S.f[k]]));
     Object.assign(S.f,{q:'',cat:'',year:'',status:'',order:'new'},S.fs[S.view]);S.fview=S.view}
   renderHead();const x=EXT.views.find(v=>v.id===S.view);
+  if((sectionOf(S.view)||{}).id==='beheer'){S.pin=await api('/api/pin');renderHead();if(S.pin.set&&!S.pin.open)return pinScreen()}
   let box=$('#main');if(x){box=document.createElement('div');$('#main').replaceChildren(box)}
   try{await (x?x.render(box):({nieuw:vNieuw,vod:vBrowse,series:vBrowse,watch:vWatch,cats:vCats,set:vSet})[S.view]())}
   catch(e){console.error(e);$('#main').innerHTML='<div class="card"><p>Laden mislukt. Controleer de verbinding.</p><button id="retry">Opnieuw proberen</button></div>';$('#retry').onclick=go}
+}
+// Beheer achter een pincode (optioneel). De server weigert beheeracties zolang er niet ontgrendeld is.
+function pinScreen(){
+  $('#main').innerHTML=`<form class="card" id="pinf" style="max-width:340px"><p style="margin-top:0">Beheer is vergrendeld.</p><label class="fld">Pincode<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><p class="err" id="pinm" role="alert"></p><button>Ontgrendelen</button></form>`;
+  $('#pinf').onsubmit=async e=>{e.preventDefault();const r=await post('/api/pin/unlock',{pin:$('#pin').value});if(r.ok)return go();$('#pinm').textContent=r.error||'Onjuiste pincode.';$('#pin').value=''};
+  $('#pin').focus();
+}
+async function changePin(){
+  const v=await ask(S.pin.set?'Nieuwe pincode (4 tot 12 cijfers). Laat leeg om de pincode te verwijderen.':'Kies een pincode voor Beheer (4 tot 12 cijfers).',{value:''});
+  if(v===null||v===undefined||v===false||(!v&&!S.pin.set))return;
+  const r=await post('/api/pin/set',{pin:v});
+  if(!r.ok){toast(r.error);return}
+  toast(v?'Pincode opgeslagen.':'Pincode verwijderd.');go();
 }
 const knownView=v=>allViews().some(x=>x[0]===v);
 addEventListener('popstate',async e=>{

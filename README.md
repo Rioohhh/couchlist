@@ -39,6 +39,16 @@ git pull
 docker compose up -d --build
 ```
 
+## Menu en pincode
+
+Het menu heeft vier onderdelen: **Ontdekken**, **Mijn kijken**, **Gids** en **Beheer**. Op Beheer kun je een pincode zetten
+(Beheer → Pincode instellen). Die houdt huisgenoten uit de instellingen; het is geen beveiliging tegen aanvallers.
+Pincode vergeten? Verwijder hem op de server:
+
+```
+docker exec iptv-tracker python -c "import sqlite3;c=sqlite3.connect('/data/tracker.db');c.execute(\"delete from meta where k='beheer_pin'\");c.commit()"
+```
+
 ## Belangrijk
 
 - De webpagina heeft standaard **geen login** (de toegangscode is optioneel). Doe de eerste installatie meteen na het starten en zet de tracker nooit open op internet.

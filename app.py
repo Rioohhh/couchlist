@@ -17,6 +17,7 @@ from urllib.parse import quote
 
 import requests
 from flask import Flask, Response, abort, g, jsonify, redirect, request, send_file
+from werkzeug.security import check_password_hash, generate_password_hash
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
 (DATA / "img").mkdir(parents=True, exist_ok=True)
@@ -687,6 +688,87 @@ def api_tvpass():
         return jsonify(ok=False, error="Het tv-wachtwoord heeft 4 tot 32 letters of cijfers.")
     set_tv_pass(tv)
     return jsonify(ok=True)
+
+
+# ---------- pincode op Beheer (optioneel) ----------
+PIN_TTL = 3600
+PIN_WRITE = ("/api/providers", "/api/profiles", "/api/tmdb", "/api/tvpass", "/api/auth/required", "/api/auth/rotate", "/api/alerts",
+             "/api/wa/", "/api/notify/", "/api/ha/", "/api/backup/", "/api/import", "/api/household/", "/api/hidden", "/api/versions/",
+             "/api/seriesplus/", "/api/trakt/", "/api/viewers", "/api/livetv/provider", "/api/livetv/global", "/api/livetv/refresh",
+             "/api/livetv/filmavond", "/api/livetv/dead")
+PIN_FAMILY = ("/api/viewers/watch", "/api/trakt/lists/refresh")  # die horen bij gewoon gebruik
+PIN_READ = ("/api/auth/token", "/api/backup/", "/api/export", "/api/notify/config", "/api/wa/")  # bevatten codes of wachtwoorden
+_pin_fail = []
+
+
+def pin_sig(expires):
+    secret = cfg_get("cookie_secret")
+    if not secret:
+        secret = secrets.token_hex(32)
+        cfg_set("cookie_secret", secret)
+    return hmac.new(secret.encode(), f"{expires}:{cfg_get('beheer_pin')}".encode(), "sha256").hexdigest()
+
+
+def pin_open():
+    if not cfg_get("beheer_pin"):
+        return True
+    exp, _, sig = (request.cookies.get("beheer") or "").partition(".")
+    return exp.isdigit() and int(exp) > time.time() and hmac.compare_digest(sig, pin_sig(exp))
+
+
+def pin_cookie(resp):
+    exp = str(int(time.time()) + PIN_TTL)
+    resp.set_cookie("beheer", f"{exp}.{pin_sig(exp)}", max_age=PIN_TTL, samesite="Strict", httponly=True)
+    return resp
+
+
+@app.before_request
+def pin_gate():
+    p = request.path
+    if request.method == "GET":
+        guarded = p.startswith(PIN_READ)
+    else:
+        guarded = p.startswith(PIN_WRITE) and p not in PIN_FAMILY
+    if guarded and not pin_open():
+        return jsonify(ok=False, pin=True, error="Beheer is vergrendeld."), 403
+    return None
+
+
+@app.get("/api/pin")
+def api_pin():
+    return jsonify(set=bool(cfg_get("beheer_pin")), open=pin_open())
+
+
+@app.post("/api/pin/unlock")
+def api_pin_unlock():
+    now = time.time()
+    _pin_fail[:] = [t for t in _pin_fail if t > now - 600]
+    if len(_pin_fail) >= 8:
+        return jsonify(ok=False, error="Te veel pogingen, probeer het over een paar minuten opnieuw."), 429
+    pin = str((request.get_json(silent=True) or {}).get("pin") or "")
+    stored = cfg_get("beheer_pin")
+    if stored and not check_password_hash(stored, pin):
+        _pin_fail.append(now)
+        return jsonify(ok=False, error="Onjuiste pincode.")  # geen 401: dat toont het toegangscodescherm
+    return pin_cookie(jsonify(ok=True))
+
+
+@app.post("/api/pin/lock")
+def api_pin_lock():
+    resp = jsonify(ok=True)
+    resp.delete_cookie("beheer")
+    return resp
+
+
+@app.post("/api/pin/set")
+def api_pin_set():
+    if not pin_open():
+        return jsonify(ok=False, pin=True, error="Beheer is vergrendeld."), 403
+    pin = str((request.get_json(silent=True) or {}).get("pin") or "").strip()
+    if pin and not re.fullmatch(r"[0-9]{4,12}", pin):
+        return jsonify(ok=False, error="Een pincode heeft 4 tot 12 cijfers.")
+    cfg_set("beheer_pin", generate_password_hash(pin) if pin else "")
+    return pin_cookie(jsonify(ok=True))
 
 
 def prof_order(p, kind=None):

@@ -20,7 +20,7 @@ const HELP={
   help:{t:'Help',b:[]}
  },
  cards:[
-  {m:['Menu'],t:'Het menu',b:['Links staat het menu, in groepen die je kunt in- en uitklappen. Met de punaise zet je het vast. Staat het los, dan zie je alleen pictogrammen en schuift het open als je erop wijst of op ☰ tikt. Op de telefoon open je het met Menu onderin.']},
+  {m:['Menu'],t:'Het menu',b:['Het menu heeft vier onderdelen: Ontdekken, Mijn kijken, Gids en Beheer. De pagina’s daarbinnen kies je bovenaan. Op Beheer kun je een pincode zetten. Met de punaise zet je het menu vast; op de telefoon staan de onderdelen onderin.']},
   {m:['Abonnementen'],t:'Abonnementen',b:['De IPTV-abonnementen waar de tracker de lijst van ophaalt. Met meer dan één abonnement worden dubbele titels samengevoegd, zodat je ze maar één keer ziet.','Let op: de meeste providers staan maar één gelijktijdige verbinding toe. De tracker haalt alleen op als er een lijn vrij is.']},
   {m:["Profiel toevoegen"],t:"Profielen",b:["Elk gezinslid of elke tv kan een eigen profiel hebben, met eigen gezien-lijst, categorieën, taalvolgorde en playlists.", "De profielnaam is ook de gebruikersnaam in je tv-app. Het wachtwoord staat bij Mijn apparaat → Spelerkoppeling."]},
   {m:['TMDB'],t:'TMDB',b:['TMDB is een gratis filmdatabase. Met een sleutel vult de tracker ontbrekende jaren, posters en beoordelingen aan en werken Agenda, Ontdek, Volgen en leeftijdsgrenzen.','Maak gratis een account op themoviedb.org en kopieer de "API Read Access Token" naar dit blok.']},

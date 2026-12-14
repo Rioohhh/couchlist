@@ -818,3 +818,23 @@ Object.assign(window.I18N_DICT.en=window.I18N_DICT.en||{},{
 "Nieuw tv-wachtwoord (4 tot 32 letters of cijfers). Pas het daarna ook in je tv-app aan.": "New TV password (4 to 32 letters or digits). Update it in your TV app as well.",
 "Het wachtwoord staat vast in de serverinstelling OUT_PASS.": "The password is fixed by the OUT_PASS server setting."
 });
+;(window.I18N_DICT=window.I18N_DICT||{}).en=Object.assign(window.I18N_DICT.en||{},{
+"Ontdekken": "Discover",
+"Mijn kijken": "My watching",
+"Beheer": "Manage",
+"Meer": "More",
+"Gevolgd": "Following",
+"Verder kijken": "Continue watching",
+"Pincode instellen": "Set PIN",
+"Pincode wijzigen": "Change PIN",
+"Vergrendelen": "Lock",
+"Ontgrendelen": "Unlock",
+"Pincode": "PIN",
+"Beheer is vergrendeld.": "Manage is locked.",
+"Onjuiste pincode.": "Wrong PIN.",
+"Een pincode heeft 4 tot 12 cijfers.": "A PIN has 4 to 12 digits.",
+"Nieuwe pincode (4 tot 12 cijfers). Laat leeg om de pincode te verwijderen.": "New PIN (4 to 12 digits). Leave empty to remove the PIN.",
+"Kies een pincode voor Beheer (4 tot 12 cijfers).": "Choose a PIN for Manage (4 to 12 digits).",
+"Pincode opgeslagen.": "PIN saved.",
+"Pincode verwijderd.": "PIN removed."
+});
