@@ -1,6 +1,6 @@
 # Couchlist
 
-A self-hosted watchlist and catalogue tracker for Xtream subscriptions, with its own Xtream output for **TiviMate**, **Televizo** or any other Xtream player.
+A self-hosted watchlist and catalogue tracker for Xtream subscriptions, with its own Xtream output for any Xtream player.
 
 It checks your provider every few hours, shows what is new or gone, keeps track of what each profile has watched, and gives your TV app a tidied-up list with extra categories such as *New*, *My list*, *Recommended*, *New episodes* and *Continue watching*.
 

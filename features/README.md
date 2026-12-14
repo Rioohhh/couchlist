@@ -5,7 +5,7 @@ Elke module heeft `register(core)`; `core` is de module `app` (gebruik `core.Q`,
 Een module maakt zijn eigen tabellen (`create table if not exists`, prefix met de modulenaam), voegt routes toe met `@core.app.get/post("/api/<naam>/...")`
 en kan haken registreren:
 
-- `core.EXT["virt"].append((n, "★ Naam", ("vod","series"), fn(pid, kind) -> rijen))` — extra virtuele TiviMate-categorie (n = 6..9, vrij kiezen, uniek)
+- `core.EXT["virt"].append((n, "★ Naam", ("vod","series"), fn(pid, kind) -> rijen))` — extra virtuele tv-categorie (n = 6..9, vrij kiezen, uniek)
 - `core.EXT["item_filters"].append(fn(pid, kind) -> (sql_fragment, args) | None)` — extra WHERE op alias `i` (items) per profiel
 - `core.EXT["after_sync"].append(fn())` — na elke ophaalronde (en dagelijkse taken: zelf datum bijhouden in meta)
 - `core.EXT["jitem"].append(fn(row) -> dict)` — extra velden in /api/items en /api/item/<id>
