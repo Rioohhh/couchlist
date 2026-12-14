@@ -1,0 +1,13 @@
+services:
+  iptv-tracker:
+    build: .
+    image: iptv-tracker:local
+    container_name: iptv-tracker
+    restart: unless-stopped
+    env_file:               # optioneel: alles kan ook in de webpagina
+      - path: .env
+        required: false
+    ports:
+      - "8120:8080"
+    volumes:
+      - ./data:/data
