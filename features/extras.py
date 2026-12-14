@@ -280,10 +280,10 @@ def register(core):
         names = {}
         for r in Q("select kind, ext_id, name, year from items where (kind, ext_id) in (select kind, ext_id from state where profile_id=?)", pid):
             names[f"{r['kind']}:{r['ext_id']}"] = f"{r['name']} ({r['year']})" if r["year"] else r["name"]
-        data = dict(app="iptv-tracker", version=1, exported=int(time.time()), profile=p["name"], state=st, extra=ex,
+        data = dict(app="couchlist", version=1, exported=int(time.time()), profile=p["name"], state=st, extra=ex,
                     playlists=pls, ratings=rt, names=names)
         resp = core.Response(json.dumps(data, ensure_ascii=False), mimetype="application/json")
-        resp.headers["Content-Disposition"] = f"attachment; filename=iptv-tracker-{p['slug']}-{time.strftime('%Y%m%d')}.json"
+        resp.headers["Content-Disposition"] = f"attachment; filename=couchlist-{p['slug']}-{time.strftime('%Y%m%d')}.json"
         return resp
 
     @app.post("/api/import")
@@ -291,8 +291,8 @@ def register(core):
         p = core.cur_profile()
         pid = p["id"]
         d = request.get_json(force=True, silent=True) or {}
-        if d.get("app") != "iptv-tracker":
-            return jsonify(ok=False, error="Dit is geen export van de IPTV-tracker."), 400
+        if d.get("app") not in ("couchlist", "iptv-tracker"):
+            return jsonify(ok=False, error="Dit is geen export van Couchlist."), 400
         con = core.db()
         n = 0
         for s in d.get("state", [])[:200000]:

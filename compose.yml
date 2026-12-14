@@ -1,8 +1,8 @@
 services:
-  iptv-tracker:
+  couchlist:
     build: .
-    image: iptv-tracker:local
-    container_name: iptv-tracker
+    image: couchlist:local
+    container_name: couchlist
     restart: unless-stopped
     env_file:               # optioneel: alles kan ook in de webpagina
       - path: .env

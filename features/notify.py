@@ -88,7 +88,7 @@ def register(core):  # noqa: C901
                 c = cfg.get("ntfy") or {}
                 if not c.get("topic"):
                     return False, "topic ontbreekt"
-                h = {"Title": "IPTV-tracker", "Connection": "close"}
+                h = {"Title": "Couchlist", "Connection": "close"}
                 if c.get("token"):
                     h["Authorization"] = "Bearer " + c["token"]
                 srv = (c.get("server") or "https://ntfy.sh").rstrip("/")
@@ -223,7 +223,7 @@ def register(core):  # noqa: C901
         if not prof or d.get("channel") not in CHANNELS:
             abort(400)
         t = get_tgt(prof["id"])
-        ok, err = deliver(prof, d["channel"], "📺 Testbericht van je IPTV-tracker: dit kanaal werkt.", t["cfg"])
+        ok, err = deliver(prof, d["channel"], "📺 Testbericht van Couchlist: dit kanaal werkt.", t["cfg"])
         set_err(prof["id"], d["channel"], err)
         return jsonify(ok=ok, error=err)
 
@@ -438,7 +438,7 @@ def register(core):  # noqa: C901
     @app.get("/api/export")
     def export_json():
         slug = {r["id"]: r["slug"] for r in Q("select id,slug from profiles")}
-        out = dict(format="iptv-tracker-export", version=1, exported=now(),
+        out = dict(format="couchlist-export", version=1, exported=now(),
                    profiles=[dict(slug=r["slug"], name=r["name"], hide_seen=r["hide_seen"], clean=r["clean"],
                                   digest=r["digest"], lang_order=r["lang_order"]) for r in Q("select * from profiles order by id")],
                    state=[dict(profile=slug.get(r["profile_id"]), kind=r["kind"], ext_id=r["ext_id"], status=r["status"],
@@ -457,7 +457,7 @@ def register(core):  # noqa: C901
     @app.post("/api/import")
     def import_json():
         d = request.get_json(force=True, silent=True)
-        if not isinstance(d, dict) or d.get("format") != "iptv-tracker-export":
+        if not isinstance(d, dict) or d.get("format") not in ("couchlist-export", "iptv-tracker-export"):
             return jsonify(ok=False, error="Geen geldig exportbestand"), 400
         cnt = dict(profielen=0, status=0, zoeklijst=0, verborgen=0)
         slug2id = {r["slug"]: r["id"] for r in Q("select id,slug from profiles")}

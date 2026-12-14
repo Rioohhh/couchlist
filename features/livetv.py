@@ -691,7 +691,7 @@ def xmltv_out():
     fa_list = fa_progs(pid, lo, hi) if fa else []  # nog binnen het verzoek berekenen (filters kunnen request gebruiken)
 
     def gen():
-        yield '<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="iptv-tracker">\n'
+        yield '<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="couchlist">\n'
         if fa:
             yield f'<channel id="lt{FA_BASE + pid}"><display-name>🎬 Filmavond</display-name></channel>\n'
         for r in rows:

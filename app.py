@@ -1,4 +1,4 @@
-"""IPTV-tracker: houdt een Xtream-provider bij, filtert per profiel en biedt een eigen Xtream-uitvoer voor TiviMate."""
+"""Couchlist: houdt een Xtream-provider bij, filtert per profiel en biedt een eigen Xtream-uitvoer voor TiviMate."""
 import gzip
 import logging
 import json
@@ -1182,7 +1182,7 @@ def api_wa_groups():
 def api_wa_test():
     d = request.get_json(force=True, silent=True) or {}
     to = cfg_get("alert_group") if d.get("group") else norm_phone(str(d.get("phone") or ""))
-    ok, err = wa_send(to, "📺 Testbericht van je IPTV-tracker: WhatsApp werkt.")
+    ok, err = wa_send(to, "📺 Testbericht van Couchlist: WhatsApp werkt.")
     return jsonify(ok=ok, error=err)
 
 
@@ -1701,7 +1701,7 @@ def api_watch_del(wid):
 @app.post("/api/watch/test")
 def api_watch_test():
     p = cur_profile()
-    ok = send_alert(p, "📺 Testbericht van je IPTV-tracker: het alarm werkt.")
+    ok = send_alert(p, "📺 Testbericht van Couchlist: het alarm werkt.")
     return jsonify(ok=ok)
 
 

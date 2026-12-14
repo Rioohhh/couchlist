@@ -1,6 +1,6 @@
-# IPTV-tracker
+# Couchlist
 
-A self-hosted catalogue tracker for Xtream IPTV subscriptions, with its own Xtream output for **TiviMate**, **Televizo** or any other Xtream player.
+A self-hosted watchlist and catalogue tracker for Xtream subscriptions, with its own Xtream output for **TiviMate**, **Televizo** or any other Xtream player.
 
 It checks your provider every few hours, shows what is new or gone, keeps track of what each profile has watched, and gives your TV app a tidied-up list with extra categories such as *New*, *My list*, *Recommended*, *New episodes* and *Continue watching*.
 
@@ -21,12 +21,12 @@ The web interface is available in Dutch and English. Dutch is the source languag
 - **Guide:** live TV channels and programme guide.
 - **Manage:** subscriptions, profiles, hidden categories, age limits, notifications (WhatsApp, Telegram, ntfy, webhook), Trakt, Home Assistant and backups. Can be locked with a PIN.
 - Several subscriptions and several profiles. Each profile is its own playlist in your TV app.
-- Respects your provider's connection limit: the tracker never keeps a stream open (playback is a redirect to your provider) and only fetches the list when a connection is free.
+- Respects your provider's connection limit: Couchlist never keeps a stream open (playback is a redirect to your provider) and only fetches the list when a connection is free.
 - Optional TMDB enrichment (year, poster, rating, age rating, episode dates).
 
 ## Optional integrations
 
-The tracker works with just your Xtream subscription. The only Python packages it needs are Flask, requests and waitress, installed by Docker. Everything below is optional and set up in the web page.
+Couchlist works with just your Xtream subscription. The only Python packages it needs are Flask, requests and waitress, installed by Docker. Everything below is optional and set up in the web page.
 
 | Service | What it adds | What you need | Where |
 |---|---|---|---|
@@ -45,8 +45,8 @@ Evolution API is a third-party, unofficial WhatsApp gateway. Using it is at your
 You need Docker with Compose 2.24 or newer.
 
 ```
-git clone <url of this repository> iptv-tracker
-cd iptv-tracker
+git clone https://github.com/Rioohhh/couchlist.git
+cd couchlist
 docker compose up -d --build
 ```
 
@@ -80,7 +80,7 @@ Under **Manage** you can set a PIN. It keeps housemates out of the settings; it 
 Forgot the PIN? Remove it on the server:
 
 ```
-docker exec iptv-tracker python -c "import sqlite3;c=sqlite3.connect('/data/tracker.db');c.execute(\"delete from meta where k='beheer_pin'\");c.commit()"
+docker exec couchlist python -c "import sqlite3;c=sqlite3.connect('/data/tracker.db');c.execute(\"delete from meta where k='beheer_pin'\");c.commit()"
 ```
 
 ## Please note

@@ -77,7 +77,7 @@ new MutationObserver(addCardHelp).observe(document.body,{childList:true,subtree:
 // Helppagina
 EXT.views.push({id:'help',label:'Help',render(el){
   const intro=`<div class="card"><h3>Waar is dit voor?</h3>
-   <p>De IPTV-tracker houdt het aanbod van je provider bij. Hij laat zien wat er nieuw is, laat je titels markeren (gezien, mijn lijst, bezig, negeren) en geeft je tv-app een eigen, opgeschoonde lijst met extra categorieën en playlists.</p>
+   <p>Couchlist houdt het aanbod van je provider bij. Hij laat zien wat er nieuw is, laat je titels markeren (gezien, mijn lijst, bezig, negeren) en geeft je tv-app een eigen, opgeschoonde lijst met extra categorieën en playlists.</p>
    <p>Er wordt in de tracker zelf niets afgespeeld. Je beheert hier, en kijkt in je tv-app.</p></div>
    <div class="card"><h3>De vier markeringen</h3>
    <p><b>Mijn lijst</b>: wil ik kijken. <b>Bezig</b>: ben ik mee bezig (series). <b>Gezien</b>: klaar; bij een serie gaan alle afleveringen mee. <b>Negeer</b>: niet tonen, ook niet op de tv.</p>

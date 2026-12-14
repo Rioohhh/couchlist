@@ -18,7 +18,7 @@ import requests
 from flask import abort, jsonify, request
 
 API = os.environ.get("TRAKT_API", "https://api.trakt.tv").rstrip("/")
-UA = "iptv-tracker/1.0 (Trakt-koppeling)"
+UA = "couchlist/1.0 (Trakt-koppeling)"
 OOB = "urn:ietf:wg:oauth:2.0:oob"
 HOUR = 3600
 IMPORT_EVERY = 6 * HOUR

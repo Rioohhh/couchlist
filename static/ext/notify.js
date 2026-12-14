@@ -29,7 +29,7 @@ async function build(){
   - resource: ${hostUrl}/api/ha/summary
     scan_interval: 900
     ${c.ha_token?`headers:
-      X-Token: !secret iptv_tracker_token
+      X-Token: !secret couchlist_token
     `:''}sensor:
       - name: "IPTV nieuw vandaag"
         value_template: "{{ value_json.new_today.total }}"
@@ -72,7 +72,7 @@ async function build(){
   <div class="card" data-sec="koppelingen" data-ord="2"><div class="bar"><h3 style="margin:0;flex:1">Home Assistant</h3><button class="sw ${c.ha_on?'on':''}" id="ha-on" title="Home Assistant aan/uit" aria-label="Home Assistant aan/uit"></button></div>
     ${c.ha_on?`<p class="mut">Samenvatting op <code>${esc(hostUrl)}/api/ha/summary</code>. Token: ${c.ha_token?'<b class="okc">ingesteld</b> (stuur mee als header X-Token)':'<b>geen</b> (iedereen in het netwerk kan lezen)'}.</p>
     <div class="bar"><button id="ha-gen">${c.ha_token?'Nieuw token maken':'Token maken'}</button>${c.ha_token?'<button id="ha-clr">Token verwijderen</button>':''} <span id="ha-tok"></span></div>
-    <p class="mut">Voorbeeld voor <code>configuration.yaml</code>${c.ha_token?' (zet het token in <code>secrets.yaml</code> als <code>iptv_tracker_token</code>)':''}:</p>
+    <p class="mut">Voorbeeld voor <code>configuration.yaml</code>${c.ha_token?' (zet het token in <code>secrets.yaml</code> als <code>couchlist_token</code>)':''}:</p>
     <pre style="background:#0f1218;padding:10px;border-radius:8px;overflow:auto;font-size:12px">${esc(yaml)}</pre>`:'<p class="mut">Uit. Home Assistant kan niets opvragen.</p>'}</div>
   <div class="card" data-sec="koppelingen" data-ord="3"><h3>Back-up &amp; export</h3>
     <p class="mut">Elke nacht na 04:00 een consistente back-up (laatste 7). Een back-up bevat alles, ook de abonnementswachtwoorden: bewaar die veilig. De JSON-export bevat geen wachtwoorden of geheimen.</p>
