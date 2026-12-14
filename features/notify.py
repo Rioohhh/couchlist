@@ -1,6 +1,7 @@
 """Meldingen & beheer: extra kanalen (Telegram/ntfy/webhook), stille uren, wijzigingsmeldingen,
 Home Assistant-samenvatting, back-up/export/import.
 Zie features/README.md. Eigen tabellen beginnen met notify_."""
+from lang import L
 import hmac
 import io
 import json
@@ -223,7 +224,7 @@ def register(core):  # noqa: C901
         if not prof or d.get("channel") not in CHANNELS:
             abort(400)
         t = get_tgt(prof["id"])
-        ok, err = deliver(prof, d["channel"], "📺 Testbericht van Couchlist: dit kanaal werkt.", t["cfg"])
+        ok, err = deliver(prof, d["channel"], L("📺 Testbericht van Couchlist: dit kanaal werkt."), t["cfg"])
         set_err(prof["id"], d["channel"], err)
         return jsonify(ok=ok, error=err)
 
@@ -276,7 +277,7 @@ def register(core):  # noqa: C901
                     runs = Q("select id,ok,error from runs where provider_id=? and kind=? and finished is not null "
                              "order by id desc limit ?", pid, kind, thr_fail)
                     if len(runs) >= thr_fail and all(not r["ok"] for r in runs) and runs[0]["id"] > int(cget("notify_fail_last", "0") or 0):
-                        lines.append(f"⚠️ Ophalen van {name} ({nm[kind]}) is {thr_fail}x achter elkaar mislukt: {(runs[0]['error'] or '')[:120]}")
+                        lines.append(L("⚠️ Ophalen van {} ({}) is {}x achter elkaar mislukt: {}", name, L(nm[kind]), thr_fail, (runs[0]["error"] or "")[:120]))
                         last_id = max(last_id, runs[0]["id"])
             if lines and alert_admin("fail", "\n".join(lines)):
                 cset("notify_fail_last", last_id)
@@ -311,15 +312,15 @@ def register(core):  # noqa: C901
         loss = []
         for (pid, kind), n in ptot.items():
             if pid in pname and n - ntot.get((pid, kind), 0) >= thr_loss:
-                loss.append(f"📉 {pname[pid]} verloor {n - ntot.get((pid, kind), 0)} {nm[kind]} ({n} → {ntot.get((pid, kind), 0)})")
+                loss.append(L("📉 {} verloor {} {} ({} → {})", pname[pid], n - ntot.get((pid, kind), 0), L(nm[kind]), n, ntot.get((pid, kind), 0)))
         if loss:
             alert_admin("loss", "\n".join(loss))
         gone = []
         for (pid, kind, cid), (n, name) in ctot_prev.items():
             if pid in pname and n >= thr_cat and ncat.get((pid, kind, cid), 0) == 0 and ntot.get((pid, kind), 0) > 0:
-                gone.append(f"🗂️ Categorie verdwenen bij {pname[pid]}: {name} ({n} {nm[kind]})")
+                gone.append(L("🗂️ Categorie verdwenen bij {}: {} ({} {})", pname[pid], name, n, L(nm[kind])))
         if gone:
-            more = f"\n… en {len(gone) - 10} meer" if len(gone) > 10 else ""
+            more = "\n" + L("… en {} meer", len(gone) - 10) if len(gone) > 10 else ""
             alert_admin("catgone", "\n".join(gone[:10]) + more)
 
     # ---------- 3. Home Assistant ----------

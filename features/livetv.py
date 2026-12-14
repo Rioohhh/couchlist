@@ -15,6 +15,7 @@ Verbindingsregels: kanaallijsten en EPG alleen ophalen als er volgens user_info 
 doorgegeven (alleen 302). De gezondheidscontrole loopt alleen 03:00-06:00, alleen als niemand kijkt, alleen voor
 favoriete kanalen, max. N per nacht, met HEAD (of korte GET) van max. 2 s en Connection: close.
 """
+from lang import L
 import base64
 import calendar
 import datetime as dt
@@ -550,7 +551,7 @@ def fa_schedule(pid, lo, hi):
 
 def fa_title(f):
     y = f" ({f['year']})" if f.get("year") and f["year"] not in f["name"] else ""
-    return f"🎬 {C.clean(f['name'])}{y} · start vanaf begin"
+    return f"🎬 {C.clean(f['name'])}{y} · " + L("start vanaf begin")
 
 
 def fa_progs(pid, lo, hi):
@@ -562,15 +563,15 @@ def fa_progs(pid, lo, hi):
         if s >= hi:
             break
         if s > cur:
-            out.append((cur, s, f"Filmavond · straks: {C.clean(f['name'])} ({WD[time.localtime(s).tm_wday]} "
-                                 f"{time.strftime('%H:%M', time.localtime(s))})", "Nog geen film. Zet deze zender aan als de film begint."))
+            out.append((cur, s, L("Filmavond · straks: {} ({} {})", C.clean(f['name']), L(WD[time.localtime(s).tm_wday]),
+                                 time.strftime('%H:%M', time.localtime(s))), L("Nog geen film. Zet deze zender aan als de film begint.")))
         if e > lo:
             out.append((s, e, fa_title(f),
-                        "Uit je lijst (★ Mijn lijst). Experimenteel: de film start altijd vanaf het begin, ook als je later inschakelt."))
+                        L("Uit je lijst (★ Mijn lijst). Experimenteel: de film start altijd vanaf het begin, ook als je later inschakelt.")))
         cur = max(cur, e)
     if cur < hi:
         nxt = next((x for x in sl if x[0] >= cur), None)
-        out.append((cur, hi, "Filmavond · " + (f"straks: {C.clean(nxt[2]['name'])}" if nxt else "niets gepland"), ""))
+        out.append((cur, hi, L("Filmavond · straks: {}", C.clean(nxt[2]["name"])) if nxt else L("Filmavond · niets gepland"), ""))
     return out
 
 
@@ -624,10 +625,10 @@ def xt_live(p):
     favs = [r for r in rows if r["fav"]]
     cats, seen = [], set()
     if favs:
-        cats.append({"category_id": str(FAV_CAT), "category_name": "★ Favorieten", "parent_id": 0})
+        cats.append({"category_id": str(FAV_CAT), "category_name": L("★ Favorieten"), "parent_id": 0})
     fa = fa_visible(p)
     if fa:
-        cats.append({"category_id": str(FA_CAT), "category_name": "🎬 Filmavond (experimenteel)", "parent_id": 0})
+        cats.append({"category_id": str(FA_CAT), "category_name": L("🎬 Filmavond (experimenteel)"), "parent_id": 0})
     for r in rows:
         if r["cat_id"] not in seen:
             seen.add(r["cat_id"])
@@ -641,7 +642,7 @@ def xt_live(p):
     for r in favs:
         add(r["id"] + FAVOFF, r["cname"], r["icon"], f"lt{r['id']}", FAV_CAT)
     if fa:
-        add(FA_BASE + p["id"], "🎬 Filmavond", "", f"lt{FA_BASE + p['id']}", FA_CAT)
+        add(FA_BASE + p["id"], L("🎬 Filmavond"), "", f"lt{FA_BASE + p['id']}", FA_CAT)
     for r in rows:
         add(r["id"], r["cname"], r["icon"], f"lt{r['id']}", r["cat_id"])
     return cats, items
@@ -693,7 +694,7 @@ def xmltv_out():
     def gen():
         yield '<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="couchlist">\n'
         if fa:
-            yield f'<channel id="lt{FA_BASE + pid}"><display-name>🎬 Filmavond</display-name></channel>\n'
+            yield f'<channel id="lt{FA_BASE + pid}"><display-name>{xesc(L("🎬 Filmavond"))}</display-name></channel>\n'
         for r in rows:
             ic = f"<icon src={quoteattr(r['icon'])}/>" if r["icon"] else ""
             yield f"<channel id=\"lt{r['id']}\"><display-name>{xesc(r['cname'])}</display-name>{ic}</channel>\n"

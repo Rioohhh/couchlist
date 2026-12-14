@@ -46,7 +46,7 @@ window.runSetup=async()=>{
       const e=STEPS[step][2]?.();if(e)return msg(e);
       if(!last){step++;draw();return}
       $('#su-next').disabled=true;msg('Bezig met installeren…','mut');
-      const r=await post('/api/setup',v);
+      const r=await post('/api/setup',{...v,lang:(window.I18N||{}).lang});
       if(!r.ok){$('#su-next').disabled=false;return msg(r.error||'Installeren mislukt.')}
       let tmdbErr='';
       if(v.tmdb){const t=await post('/api/tmdb',v.tmdb.length>40?{token:v.tmdb}:{key:v.tmdb});if(!t.ok)tmdbErr=t.error||'De TMDB-sleutel is niet opgeslagen.'}

@@ -4,7 +4,7 @@ A self-hosted watchlist and catalogue tracker for Xtream subscriptions, with its
 
 It checks your provider every few hours, shows what is new or gone, keeps track of what each profile has watched, and gives your TV app a tidied-up list with extra categories such as *New*, *My list*, *Recommended*, *New episodes* and *Continue watching*.
 
-The web interface is available in Dutch and English. Dutch is the source language: category names added for the TV app and server messages are currently Dutch.
+The web interface is available in Dutch and English. Category names in the TV app, the programme guide texts and notifications follow one server-wide setting: it is taken from the language you pick during setup and can be changed under **Manage → Settings**. Dutch is the source language.
 
 ![Catalogue](docs/screenshots/browse.png)
 

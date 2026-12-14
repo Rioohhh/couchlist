@@ -602,6 +602,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-stab]');if
 async function vSet(){
   const m=S.meta,p=m.profile,keepY=$('#stabs')?scrollY:0;
   let pd={providers:[],tmdb:m.tmdb||{}};
+  const srvLang=(await api('/api/lang').catch(()=>({}))).lang||'nl';
   try{pd=await api('/api/providers')}catch(e){}
   S.nprov=(pd.providers||[]).length;
   const T=pd.tmdb||{};
@@ -611,6 +612,7 @@ async function vSet(){
     <table class="stack"><tr><td>Server</td><td><code>http://${esc(m.host)}</code> <button class="chip" data-copy="http://${esc(m.host)}">Kopieer</button></td></tr>
     <tr><td>Gebruikersnaam</td><td><code>${esc(p.slug)}</code> <span class="mut">(profiel ${esc(p.name)})</span> <button class="chip" data-copy="${esc(p.slug)}">Kopieer</button></td></tr>
     <tr><td>Wachtwoord</td><td><code>${esc(m.out_pass)}</code> <button class="chip" data-copy="${esc(m.out_pass)}">Kopieer</button> <button class="chip" id="tvp">Wijzigen</button></td></tr></table>
+    <div class="bar"><label class="mut">Taal voor tv-app en meldingen <select id="srvlang"><option value="nl">Nederlands</option><option value="en">English</option></select></label></div>
     <p class="mut">Elk profiel is een eigen playlist in de tv-app. Wissel van profiel door in de app van playlist te wisselen. Gebruik <code>http://</code>, ook als deze pagina met https opent. Werkt een naam niet in de tv-app, vul dan het IP-adres en de poort van de server in.</p></div>
   ${m.profiles.map(q=>`<div class="card" data-sec="gezin" data-ord="1"><h3>${esc(q.name)}</h3>
     <div class="bar"><label class="mut">Naam <input data-nm="${q.id}" value="${esc(q.name)}" maxlength="30" aria-label="Profielnaam" style="width:150px"></label> <span class="mut">tv-gebruikersnaam: ${esc(q.slug)}</span></div>
@@ -639,6 +641,7 @@ async function vSet(){
   <div class="card" data-sec="koppelingen" data-ord="9"><h3>Ophaallog</h3>${m.runs.length?fold('ophaallog',`<span>${m.runs.length} regels · laatste ${fmtTime(m.runs[0].started)}</span>${m.runs[0].finished&&!m.runs[0].ok?' <span class="err">mislukt</span>':''}`,`<table>${m.runs.map(r=>`<tr><td>${fmtTime(r.started)}</td><td>${r.kind==='vod'?'Films':'Series'}</td>
     <td>${r.ok?`<span class="okc">ok</span> · ${r.total} titels · +${r.added} −${r.removed}${r.kind==='series'?' · '+r.updated+' bijgewerkt':''}`:r.finished?`<span class="err" title="${esc(r.error)}">${esc(errText(r.error))}</span>`:'bezig…'}</td></tr>`).join('')}</table>`):'<p class="mut">Nog niets opgehaald.</p>'}</div>
   <div id="ext-set"></div>`;
+  $('#srvlang').value=srvLang;$('#srvlang').onchange=async e=>{const r=await post('/api/lang',{lang:e.target.value});toast(r.ok?'Opgeslagen':r.error||'Niet gelukt')};
   (async()=>{let h='';for(const f of EXT.settings){try{h+=await f()}catch(e){}}const el=$('#ext-set');if(el){el.innerHTML=h;EXT.bind.forEach(f=>{try{f()}catch(e){}})}try{settingsTabs();if(keepY)scrollTo(0,keepY)}catch(e){console.error(e)}})();
   document.querySelectorAll('[data-hs]').forEach(c=>c.onchange=async()=>{await post('/api/profiles/'+c.dataset.hs,{hide_seen:c.checked});loadMeta()});
   document.querySelectorAll('[data-cl]').forEach(c=>c.onchange=async()=>{await post('/api/profiles/'+c.dataset.cl,{clean:c.checked});loadMeta()});

@@ -48,6 +48,9 @@ VIRT = {
 # Uitbreidingen in features/*.py (zie features/README.md): elke module heeft register(core).
 EXT = dict(virt=[], virt_dyn=[], item_filters=[], after_sync=[], jitem=[], senders=[], daily=[], xtream=[], played=[], state=[], finished=[])
 
+from lang import L, LANGS
+import lang
+
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.json.ensure_ascii = False
 
@@ -660,6 +663,8 @@ def api_setup():
             tv = OUT_PASS
         elif not TV_PASS_RE.fullmatch(tv):
             return jsonify(ok=False, error="Het tv-wachtwoord heeft 4 tot 32 letters of cijfers."), 400
+        if d.get("lang") in LANGS:
+            cfg_set("lang", d["lang"])
         first = Q("select id from profiles order by id")[0]["id"]
         X("update profiles set name=?, slug=? where id=?", name, slugify(name), first)
         set_tv_pass(tv)
@@ -679,6 +684,17 @@ def set_tv_pass(tv):
     cfg_set("out_pass", tv)
 
 
+@app.route("/api/lang", methods=["GET", "POST"])
+def api_lang():
+    """Taal voor alles wat de server zelf verstuurt: categorieën in de tv-app, gids en meldingen."""
+    if request.method == "POST":
+        new = str((request.get_json(silent=True) or {}).get("lang") or "")
+        if new not in LANGS:
+            return jsonify(ok=False), 400
+        cfg_set("lang", new)
+    return jsonify(ok=True, lang=cfg_get("lang", "nl"))
+
+
 @app.post("/api/tvpass")
 def api_tvpass():
     tv = str((request.get_json(force=True, silent=True) or {}).get("tv_pass") or "").strip()
@@ -692,7 +708,7 @@ def api_tvpass():
 
 # ---------- pincode op Beheer (optioneel) ----------
 PIN_TTL = 3600
-PIN_WRITE = ("/api/providers", "/api/profiles", "/api/tmdb", "/api/tvpass", "/api/auth/required", "/api/auth/rotate", "/api/alerts",
+PIN_WRITE = ("/api/lang", "/api/providers", "/api/profiles", "/api/tmdb", "/api/tvpass", "/api/auth/required", "/api/auth/rotate", "/api/alerts",
              "/api/wa/", "/api/notify/", "/api/ha/", "/api/backup/", "/api/import", "/api/household/", "/api/hidden", "/api/versions/",
              "/api/seriesplus/", "/api/trakt/", "/api/viewers", "/api/livetv/provider", "/api/livetv/global", "/api/livetv/refresh",
              "/api/livetv/filmavond", "/api/livetv/dead")
@@ -1010,7 +1026,7 @@ def watch_matches(w, limit=None):
 
 
 def fmt_item(r):
-    kind = "serie" if r["kind"] == "series" else "film"
+    kind = L("serie" if r["kind"] == "series" else "film")
     y = f" ({r['year']})" if r["year"] and r["year"] not in r["name"] else ""
     return f"• {clean(r['name'])}{y} · {kind} · {r['cat_name']}"
 
@@ -1027,11 +1043,11 @@ def check_watches():
         prof = Q("select * from profiles where id=?", pid)[0]
         lines = []
         for w, new in lst:
-            lines.append(f"🔔 Zoeklijst \"{w['q']}\":")
+            lines.append(L("🔔 Zoeklijst \"{}\":", w["q"]))
             lines += [fmt_item(r) for r in new[:8]]
             if len(new) > 8:
-                lines.append(f"… en {len(new) - 8} meer")
-        if send_alert(prof, "📺 Nieuw bij je provider\n" + "\n".join(lines)):
+                lines.append(L("… en {} meer", len(new) - 8))
+        if send_alert(prof, L("📺 Nieuw bij je provider") + "\n" + "\n".join(lines)):
             con = db()
             con.executemany("insert or ignore into watch_hits values(?,?,?)",
                             [(w["id"], r["id"], now) for w, new in lst for r in new])
@@ -1057,8 +1073,8 @@ def check_expiry():
         for thr in (14, 3):
             key = f"exp_{pv['id']}_{exp}_{thr}"
             if days <= thr and not Q("select 1 from meta where k=?", key):
-                txt = (f"⏰ Je IPTV-abonnement \"{pv['name']}\" loopt over {max(days, 0)} dagen af "
-                       f"({time.strftime('%d-%m-%Y', time.localtime(exp))}).")
+                txt = L("⏰ Je IPTV-abonnement \"{}\" loopt over {} dagen af ({}).", pv["name"], max(days, 0),
+                        time.strftime("%d-%m-%Y", time.localtime(exp)))
                 if all([send_alert(p, txt) for p in targets.values()]):
                     X("insert or replace into meta values(?,?)", key, "1")
                 break
@@ -1077,9 +1093,9 @@ def maybe_digest():
                                extra=f"{SD}>=?", extra_args=(now - DAY,))
             rows = dedupe(rows)
             if rows:
-                lines.append(f"• {len(rows)} nieuwe {nm}; beste: " + ", ".join(clean(r["name"]) for r in rows[:3]))
+                lines.append(L("• {} nieuwe {}; beste: {}", len(rows), L(nm), ", ".join(clean(r["name"]) for r in rows[:3])))
         if lines:
-            send_alert(p, "📺 Nieuw in de afgelopen 24 uur\n" + "\n".join(lines))
+            send_alert(p, L("📺 Nieuw in de afgelopen 24 uur") + "\n" + "\n".join(lines))
     X("insert or replace into meta values('digest_date',?)", today)
 
 
@@ -1094,6 +1110,9 @@ def _hooks(name, *a):
 def cfg_get(k, default=""):
     r = Q("select v from meta where k=?", k)
     return r[0]["v"] if r else default
+
+
+lang.setup(lambda: cfg_get("lang", "nl"))
 
 
 def cfg_set(k, v):
@@ -1182,7 +1201,7 @@ def api_wa_groups():
 def api_wa_test():
     d = request.get_json(force=True, silent=True) or {}
     to = cfg_get("alert_group") if d.get("group") else norm_phone(str(d.get("phone") or ""))
-    ok, err = wa_send(to, "📺 Testbericht van Couchlist: WhatsApp werkt.")
+    ok, err = wa_send(to, L("📺 Testbericht van Couchlist: WhatsApp werkt."))
     return jsonify(ok=ok, error=err)
 
 
@@ -1552,7 +1571,7 @@ def add_provider(name, url, user, pw, max_lines=1, enabled=True):
     nid = Q("select coalesce(max(id),0)+1 from providers")[0][0]
     base = 0 if nid == 1 else Q("select max(base) from providers")[0][0] + PB
     X("insert into providers(id,name,url,user,pass,max_lines,enabled,base,created) values(?,?,?,?,?,?,?,?,?)",
-      nid, str(name or f"Abonnement {nid}").strip(), url, user, pw, ml, 1 if enabled else 0, base, int(time.time()))
+      nid, str(name or L("Abonnement") + f" {nid}").strip(), url, user, pw, ml, 1 if enabled else 0, base, int(time.time()))
     only_req["id"] = nid
     wake.set()
     return nid
@@ -1701,7 +1720,7 @@ def api_watch_del(wid):
 @app.post("/api/watch/test")
 def api_watch_test():
     p = cur_profile()
-    ok = send_alert(p, "📺 Testbericht van Couchlist: het alarm werkt.")
+    ok = send_alert(p, L("📺 Testbericht van Couchlist: het alarm werkt."))
     return jsonify(ok=ok)
 
 
@@ -1788,7 +1807,7 @@ def xt_list(p, kind):
     for n, nm in vlist:
         rows = virt_rows(p["id"], kind, n)
         if rows:
-            cats_out.append({"category_id": str(VCAT + n), "category_name": nm, "parent_id": 0})
+            cats_out.append({"category_id": str(VCAT + n), "category_name": L(nm), "parent_id": 0})
             entries.extend((n, r) for r in rows)
     for fn in EXT["virt_dyn"]:  # fn(pid, kind) -> [(n, naam, rijen)] voor eigen playlists
         try:
