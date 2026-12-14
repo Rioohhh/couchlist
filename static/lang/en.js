@@ -839,3 +839,4 @@ Object.assign(window.I18N_DICT.en=window.I18N_DICT.en||{},{
 "Pincode verwijderd.": "PIN removed."
 });
 ;(window.I18N_DICT=window.I18N_DICT||{}).en=Object.assign(window.I18N_DICT.en||{},{"Mijn series": "My series", "Alle gevolgde series": "All followed series"});
+;(window.I18N_DICT=window.I18N_DICT||{}).en=Object.assign(window.I18N_DICT.en||{},{"{} van {} gezien": "{} of {} watched", "Lijsten ▾": "Lists ▾", "Voeg bij Beheer → Kijkers mensen toe om bij te houden wie dit keek.": "Add people under Manage → Viewers to track who watched this."});

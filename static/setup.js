@@ -24,7 +24,7 @@ window.runSetup=async()=>{
       ()=>v.url&&v.user&&v.pass?'':'Vul server, gebruikersnaam en wachtwoord in.'],
     ['Profiel en beveiliging',()=>`${fld('name','Naam van het eerste profiel','placeholder="bv. Woonkamer" maxlength="30"')}
       ${fld('tv_pass','Wachtwoord voor de tv-app',info.tv_pass_fixed?'disabled':'maxlength="32"')}
-      <label class="mut"><input type="checkbox" data-k="require_code" ${v.require_code?'checked':''}> Toegangscode verplicht voor de webpagina</label>
+      <label class="mut" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-k="require_code" ${v.require_code?'checked':''} style="width:auto;margin:0;flex:none"> Toegangscode verplicht voor de webpagina</label>
       <p class="mut">Zonder code kan iedereen op je netwerk de instellingen aanpassen. Zet de tracker nooit open op internet.</p>`,
       ()=>!v.name?'Geef het profiel een naam.':/^[A-Za-z0-9]{4,32}$/.test(v.tv_pass)||info.tv_pass_fixed?'':'Het tv-wachtwoord heeft 4 tot 32 letters of cijfers.'],
     ['Posters en beoordelingen (mag je overslaan)',()=>`<p class="mut">Met een gratis TMDB-sleutel vult de tracker jaar, poster en beoordeling aan, en werken aanbevelingen en leeftijdsgrenzen. Aanvragen kan op themoviedb.org bij Settings → API. Meldingen stel je later in bij Instellingen.</p>

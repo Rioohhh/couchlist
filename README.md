@@ -1,63 +1,105 @@
 # IPTV-tracker
 
-Zelfgehoste catalogus-tracker voor Xtream-IPTV-abonnementen, met een eigen Xtream-uitvoer voor **TiviMate** (of elke andere Xtream-speler).
-Hij controleert elke paar uur wat er nieuw is of verdwenen is, laat je zoeken/filteren, houdt per profiel bij wat je zag en
-toont op je tv extra categorieën zoals *Nieuw*, *Mijn lijst*, *Aanbevolen*, *Nieuwe afleveringen* en *Verder kijken*.
+A self-hosted catalogue tracker for Xtream IPTV subscriptions, with its own Xtream output for **TiviMate**, **Televizo** or any other Xtream player.
 
-- Meerdere abonnementen en meerdere profielen (zonder login: gewoon kiezen wie er kijkt; in TiviMate één afspeellijst per profiel)
-- Past op de verbindingslimiet: de tracker houdt nooit een stream open (afspelen = redirect naar je provider) en haalt de lijst alleen op als er een lijn vrij is
-- TMDB-verrijking (jaar, poster, beoordeling), taalvolgorde (NL bovenaan), categorieën verbergen, zoeklijst met alarm (WhatsApp/Telegram/ntfy/webhook)
-- Uitbreidingen in `features/` (zie `features/README.md`)
+It checks your provider every few hours, shows what is new or gone, keeps track of what each profile has watched, and gives your TV app a tidied-up list with extra categories such as *New*, *My list*, *Recommended*, *New episodes* and *Continue watching*.
 
-## Starten (Docker)
+The web interface is available in Dutch and English. Dutch is the source language: category names added for the TV app and server messages are currently Dutch.
+
+![Catalogue](docs/screenshots/browse.png)
+
+| Details and episodes | On a phone |
+|---|---|
+| ![Series details](docs/screenshots/details.png) | <img src="docs/screenshots/phone.png" width="260" alt="Continue watching on a phone"> |
+
+*All titles and posters in the screenshots are made up.*
+
+## Features
+
+- **Discover:** everything recently added, search and filters by language, category, year and status, recommendations per viewer.
+- **My watching:** continue watching, upcoming episodes of the series you follow, your own playlists (also shown as categories on the TV), and search alerts for titles that are not there yet.
+- **Guide:** live TV channels and programme guide.
+- **Manage:** subscriptions, profiles, hidden categories, age limits, notifications (WhatsApp, Telegram, ntfy, webhook), Trakt, Home Assistant and backups. Can be locked with a PIN.
+- Several subscriptions and several profiles. Each profile is its own playlist in your TV app.
+- Respects your provider's connection limit: the tracker never keeps a stream open (playback is a redirect to your provider) and only fetches the list when a connection is free.
+- Optional TMDB enrichment (year, poster, rating, age rating, episode dates).
+
+## Optional integrations
+
+The tracker works with just your Xtream subscription. The only Python packages it needs are Flask, requests and waitress, installed by Docker. Everything below is optional and set up in the web page.
+
+| Service | What it adds | What you need | Where |
+|---|---|---|---|
+| [TMDB](https://www.themoviedb.org/settings/api) | Missing years, posters and ratings, recommendations, upcoming episodes, age limits | Free account and API token or key | Setup, or Manage → Settings |
+| [Trakt](https://trakt.tv/oauth/applications) | Sync watch history, use your watchlist and lists as playlists | Free account and your own API app (client id and secret) | Manage → Settings |
+| [Telegram](https://core.telegram.org/bots) | Notifications | A bot token and your chat id | Manage → Settings, per profile |
+| [ntfy](https://ntfy.sh) | Push notifications | A topic on ntfy.sh or your own server | Manage → Settings, per profile |
+| WhatsApp via [Evolution API](https://github.com/EvolutionAPI/evolution-api) | Notifications in WhatsApp | Your own Evolution API server with a linked WhatsApp number (address, instance, API key) | Manage → Settings |
+| Webhook | Notifications to n8n or anything else that accepts a POST | A URL | Manage → Settings |
+| Home Assistant | Sensors such as new titles today and connections in use | Home Assistant with a REST sensor; the page shows the YAML | Manage → Settings |
+
+Evolution API is a third-party, unofficial WhatsApp gateway. Using it is at your own risk.
+
+## Getting started
+
+You need Docker with Compose 2.24 or newer.
 
 ```
-git clone <adres van deze repository> iptv-tracker
+git clone <url of this repository> iptv-tracker
 cd iptv-tracker
 docker compose up -d --build
 ```
 
-Vereist Docker met Compose 2.24 of nieuwer. De gegevens komen in `./data`.
+Data is stored in `./data`.
 
-## Eerste installatie
+## First-run setup
 
-Open `http://<server>:8120`. Bij een verse installatie verschijnt vanzelf een setupscherm:
+Open `http://<server>:8120`. A fresh installation shows a setup screen:
 
-1. taal (Nederlands of Engels);
-2. je abonnement (server, gebruikersnaam, wachtwoord), met een knop om de verbinding te testen;
-3. naam van het eerste profiel, een wachtwoord voor de tv-app en eventueel een toegangscode voor de webpagina;
-4. optioneel een TMDB-sleutel.
+1. language (Dutch or English);
+2. your subscription (server, username, password), with a button to test the connection;
+3. a name for the first profile, a password for the TV app and, optionally, an access code for the web page;
+4. optionally a TMDB key.
 
-Daarna zie je wat je in de tv-app invult: *playlist toevoegen → Xtream Codes* → server `http://<server>:8120`,
-met de getoonde gebruikersnaam en het wachtwoord. Meer abonnementen, profielen en meldingen stel je in bij **Instellingen**.
-Een `.env`-bestand is niet nodig; `.env.example` laat zien wat je daarmee kunt vastzetten.
+![Setup](docs/screenshots/setup.png)
 
-## Bijwerken
+The last screen shows what to enter in your TV app: *add playlist → Xtream Codes* → server `http://<server>:8120`, with the username and password shown. More subscriptions, profiles and notifications can be added under **Manage → Settings**.
+
+You do not need an `.env` file; `.env.example` shows what you can fix with one.
+
+## Updating
 
 ```
 git pull
 docker compose up -d --build
 ```
 
-## Menu en pincode
+## Menu PIN
 
-Het menu heeft vier onderdelen: **Ontdekken**, **Mijn kijken**, **Gids** en **Beheer**. Op Beheer kun je een pincode zetten
-(Beheer → Pincode instellen). Die houdt huisgenoten uit de instellingen; het is geen beveiliging tegen aanvallers.
-Pincode vergeten? Verwijder hem op de server:
+Under **Manage** you can set a PIN. It keeps housemates out of the settings; it is not protection against attackers.
+Forgot the PIN? Remove it on the server:
 
 ```
 docker exec iptv-tracker python -c "import sqlite3;c=sqlite3.connect('/data/tracker.db');c.execute(\"delete from meta where k='beheer_pin'\");c.commit()"
 ```
 
-## Belangrijk
+## Please note
 
-- De webpagina heeft standaard **geen login** (de toegangscode is optioneel). Doe de eerste installatie meteen na het starten en zet de tracker nooit open op internet.
-  Provider-wachtwoorden staan in de database (`data/tracker.db`); bescherm die map.
-- Gebruik dit alleen met abonnementen waarvoor je zelf gebruiksrecht hebt. Dit project levert geen content.
-- Dit product gebruikt de TMDB-API maar wordt niet ondersteund of gecertificeerd door TMDB.
-- Licentie: MIT.
+- The web page has **no login by default** (the access code is optional). Run the setup right after the first start and never expose the tracker to the internet.
+- Provider passwords are stored in the database (`data/tracker.db`); protect that folder.
+- Use this only with subscriptions you are entitled to use. This project provides no content.
+- This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-## Ontwikkeling
+## Development
 
-`python -m venv .venv && .venv/bin/pip install -r requirements.txt`, daarna `DATA_DIR=./data python app.py`.
-`tools/mock_xtream.py` is een nagebootste provider voor tests.
+```
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+DATA_DIR=./data python app.py
+```
+
+`tools/mock_xtream.py` is a fake provider for testing. Extensions live in `features/` (see `features/README.md`, in Dutch).
+
+## Licence
+
+MIT
