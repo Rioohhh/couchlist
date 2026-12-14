@@ -35,7 +35,8 @@ EXT.views.push({id:'verder',label:'Verder kijken',async render(el){
 // ---------- Agenda ----------
 const dagNaam=ds=>{const d=new Date(ds+'T12:00:00'),t=new Date();t.setHours(12,0,0,0);const n=Math.round((d-t)/864e5);
   const w=d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});return n===0?'Vandaag · '+w:n===1?'Morgen · '+w:n===-1?'Gisteren · '+w:w};
-EXT.views.push({id:'agenda',label:'Agenda',async render(el){
+let followedOpen=false;
+EXT.views.push({id:'agenda',label:'Mijn series',async render(el){
   el.innerHTML='<p class="mut">laden…</p>';
   const d=await api('/api/agenda');
   const list=(rows)=>{let last='',h='';for(const r of rows){if(r.date!==last){h+=`<div class="agd">${esc(dagNaam(r.date))}</div>`;last=r.date}
@@ -44,6 +45,12 @@ EXT.views.push({id:'agenda',label:'Agenda',async render(el){
   el.innerHTML=`<h3 style="margin:8px 0">Binnenkort</h3>${d.upcoming.length?list(d.upcoming):`<p class="mut">${!d.tmdb?'Voor de agenda is een TMDB-sleutel nodig (Instellingen → TMDB).':!d.followed?'Je volgt nog geen series. Zet een serie op Mijn lijst of Bezig.':'Geen aankomende afleveringen bekend voor de series die je volgt (de komende vier maanden).'}</p>`}
     ${d.recent.length?`<h3 style="margin:22px 0 8px">Net uitgekomen (laatste 3 weken)</h3>${list(d.recent)}`:''}`;
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openItem(b.dataset.open));
+  // Alle gevolgde series, ook de afgelopen en stille, ingeklapt eronder (seriesplus.js vult de lijst).
+  if(d.followed&&window.renderFollowed){
+    el.insertAdjacentHTML('beforeend',`<details style="margin-top:22px" ${followedOpen?'open':''}><summary class="chip">Alle gevolgde series</summary><div></div></details>`);
+    const det=el.querySelector('details:last-child');det.ontoggle=()=>{followedOpen=det.open};
+    window.renderFollowed(det.lastElementChild,()=>{if(S.view==='agenda')EXT.views.find(v=>v.id==='agenda').render(el)});
+  }
 }});
 
 // ---------- Ontdek ----------

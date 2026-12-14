@@ -838,3 +838,4 @@ Object.assign(window.I18N_DICT.en=window.I18N_DICT.en||{},{
 "Pincode opgeslagen.": "PIN saved.",
 "Pincode verwijderd.": "PIN removed."
 });
+;(window.I18N_DICT=window.I18N_DICT||{}).en=Object.assign(window.I18N_DICT.en||{},{"Mijn series": "My series", "Alle gevolgde series": "All followed series"});

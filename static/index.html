@@ -258,7 +258,7 @@ async function loadMeta(){S.meta=await api('/api/meta');if(!S.auth)S.auth={};try
 // Pagina's die hier niet in staan (nieuwe uitbreidingen) komen onder Beheer.
 const NAV=[
   ['ontdekken','Ontdekken','nieuw',['nieuw','vod','series','aanbevolen']],
-  ['mijn','Mijn kijken','verder',['verder','agenda','volgen','playlists','watch']],
+  ['mijn','Mijn kijken','verder',['verder','agenda','playlists','watch']],
   ['live','Gids','gids',['gids']],
   ['beheer','Beheer','set',['set','cats','kijkers','genegeerd','overzicht']]];
 const HIDDEN=['help','ontdek','statistieken'];
@@ -278,7 +278,7 @@ function renderSide(){
   if(html===sbHtml)return;
   sbHtml=html;$('#sb-main').innerHTML=html;
 }
-const PAGE={verder:'Verder kijken',volgen:'Gevolgd'};
+const PAGE={verder:'Verder kijken'};
 function renderHead(){
   const m=S.meta;
   const av=Object.fromEntries(allViews());

@@ -45,13 +45,13 @@ EXT.detail.push(d=>{
   return h;
 });
 
-EXT.views.push({id:'volgen',label:'Volgen',async render(el){
+window.renderFollowed=async(el,redo)=>{
   el.innerHTML='<p class="mut">laden…</p>';
   let d;
   try{d=await api('/api/seriesplus/follow')}catch(e){el.innerHTML='<p class="err">Kon de lijst niet laden.</p>';return}
   const rows=d.items||[];
   if(!rows.length){el.innerHTML='<p class="mut">Je volgt nog geen series. Zet een serie op Mijn lijst of Bezig.</p>';return}
-  el.innerHTML=`<h3 style="margin:8px 0">Gevolgde series (${rows.length})</h3>`+(d.tmdb?'':'<p class="mut">Zonder TMDB-sleutel is er geen seriecontrole.</p>')+
+  el.innerHTML=(d.tmdb?'':'<p class="mut">Zonder TMDB-sleutel is er geen seriecontrole.</p>')+
    `<table class="stack" style="width:100%;border-collapse:collapse">`+rows.map(i=>`<tr class="sprow" data-id="${i.id}" style="cursor:pointer;border-bottom:1px solid var(--line)">
     <td style="padding:8px 6px"><b data-kb tabindex="0" role="button">${esc(cleanName(i.name))}</b><div class="mut">${[i.year,i.provider&&S.nprov>1?i.provider:'',statusText(i.tmdb_status)].filter(Boolean).map(esc).join(' · ')}</div></td>
     <td style="padding:8px 6px">${i.status==='bezig'?'Bezig':'Mijn lijst'}</td>
@@ -61,7 +61,7 @@ EXT.views.push({id:'volgen',label:'Volgen',async render(el){
   el.querySelectorAll('.sprow').forEach(r=>r.onclick=()=>openItem(r.dataset.id));
   el.querySelectorAll('[data-unf]').forEach(b=>b.onclick=async e=>{e.stopPropagation();
     const it=rows.find(x=>String(x.id)===b.dataset.unf);if(!it)return;
-    const mark=status=>post('/api/state',{kind:it.kind||'series',ext_id:it.ext_id,status}),redo=()=>{if(S.view==='volgen')EXT.views.find(v=>v.id==='volgen').render(el)};
+    const mark=status=>post('/api/state',{kind:it.kind||'series',ext_id:it.ext_id,status});
     await mark(null);redo();toast(cleanName(it.name)+' niet meer gevolgd.',async()=>{await mark(it.status);redo()})});
-}});
+};
 })();
