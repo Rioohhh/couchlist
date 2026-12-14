@@ -1,4 +1,4 @@
-"""Couchlist: houdt een Xtream-provider bij, filtert per profiel en biedt een eigen Xtream-uitvoer voor TiviMate."""
+"""Couchlist: houdt een Xtream-provider bij, filtert per profiel en biedt een eigen Xtream-uitvoer voor de tv-app."""
 import gzip
 import logging
 import json
@@ -273,7 +273,7 @@ def nsid(base, raw):
 
 
 def split_sid(sid):
-    """Xtream-id uit TiviMate -> (namespaced ext_id, ruw id)."""
+    """Xtream-id uit de tv-app -> (namespaced ext_id, ruw id)."""
     sid = int(sid)
     pb, rest = divmod(sid, PB)
     raw = rest % VOFF
@@ -1731,7 +1731,7 @@ def img(iid):
     return resp
 
 
-# ---------- Xtream-uitvoer (voor TiviMate) ----------
+# ---------- Xtream-uitvoer (voor de tv-app) ----------
 def auth():
     u = request.args.get("username", "")
     p = profile_by_slug(u)

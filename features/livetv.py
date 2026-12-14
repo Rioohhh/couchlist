@@ -1,7 +1,7 @@
 """Live-tv: kanalen per abonnement (opt-in), gids (EPG), Filmavond-zender (experimenteel) en nachtelijke
 gezondheidscontrole van favoriete kanalen (opt-in).
 
-Id-schema voor live (los van films/series, want TiviMate bewaart stream-id's als 32-bits int < 2^31):
+Id-schema voor live (los van films/series, want tv-spelers bewaren stream-id's als 32-bits int < 2^31):
   slot          = abonnement.base // core.PB      (eerste abonnement 0, tweede 1, ...; max. slot 19)
   kanaal-id     = slot * LB + ruw provider-id     (LB = 100_000_000; ruw id moet < FAVOFF = 50_000_000 zijn)
   favoriet      = kanaal-id + FAVOFF              (kopie in de categorie "★ Favorieten")
@@ -126,7 +126,7 @@ def rng(prov):
 
 
 def base_id(sid):
-    """Stream-id uit TiviMate (ook favoriet-kopie) -> kanaal-id."""
+    """Stream-id uit de tv-app (ook favoriet-kopie) -> kanaal-id."""
     slot, rest = divmod(int(sid), LB)
     return slot * LB + rest % FAVOFF
 
@@ -671,7 +671,7 @@ def xtream_hook(p, act, args):
             else:
                 rows = progs(p, sid, now - DAY, now + 3 * DAY)
             return {"epg_listings": [epg_entry(int(sid), *r, now) for r in rows]}
-    except Exception as e:  # noqa: BLE001  (een fout hier mag TiviMate niet breken)
+    except Exception as e:  # noqa: BLE001  (een fout hier mag de tv-app niet breken)
         print(f"[livetv] {act}: {type(e).__name__}: {e}", flush=True)
         if act in ("get_short_epg", "get_simple_data_table"):
             return {"epg_listings": []}

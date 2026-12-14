@@ -607,7 +607,7 @@ async function vSet(){
   const T=pd.tmdb||{};
   $('#main').innerHTML=`
   <div class="card" data-sec="apparaat" data-ord="1"><h3>Spelerkoppeling</h3>
-    <p>Voeg in je tv-app (TiviMate, Televizo, enz.) een nieuwe playlist toe → <b>Xtream Codes</b>, met:</p>
+    <p>Voeg in je tv-app een nieuwe playlist toe → <b>Xtream Codes</b>, met:</p>
     <table class="stack"><tr><td>Server</td><td><code>http://${esc(m.host)}</code> <button class="chip" data-copy="http://${esc(m.host)}">Kopieer</button></td></tr>
     <tr><td>Gebruikersnaam</td><td><code>${esc(p.slug)}</code> <span class="mut">(profiel ${esc(p.name)})</span> <button class="chip" data-copy="${esc(p.slug)}">Kopieer</button></td></tr>
     <tr><td>Wachtwoord</td><td><code>${esc(m.out_pass)}</code> <button class="chip" data-copy="${esc(m.out_pass)}">Kopieer</button> <button class="chip" id="tvp">Wijzigen</button></td></tr></table>

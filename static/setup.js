@@ -55,7 +55,7 @@ window.runSetup=async()=>{
   };
   const done=(r,tmdbErr)=>{
     box.innerHTML=`<div class="login"><h1 style="font-size:22px;margin:0 0 10px">Klaar</h1>
-      <p>Voeg in je tv-app (TiviMate, Televizo, enz.) een playlist toe → <b>Xtream Codes</b>:</p>
+      <p>Voeg in je tv-app een playlist toe → <b>Xtream Codes</b>:</p>
       <p>Server <code>http://${esc(r.host)}</code><br>Gebruikersnaam <code>${esc(r.user)}</code><br>Wachtwoord <code>${esc(r.tv_pass)}</code></p>
       ${r.code?`<p>Je toegangscode voor andere apparaten (bewaar hem):<br><code style="word-break:break-all">${esc(r.code)}</code></p>`:''}
       ${tmdbErr?`<p class="err">${esc(tmdbErr)}</p>`:''}

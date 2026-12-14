@@ -1,6 +1,6 @@
 """Kijkers: wie heeft wat gekeken (met duim omhoog/omlaag) en aanbevelingen op basis daarvan.
 
-Kijkers staan los van profielen: een profiel is een TiviMate-playlist, een kijker is een persoon of groepje
+Kijkers staan los van profielen: een profiel is een playlist in de tv-app, een kijker is een persoon of groepje
 (zelf in te richten op de pagina Aanbevelingen). Een titel wordt herkend over alle versies (taal/kwaliteit) heen.
 
 Tabellen: vw_viewer(id, name), vw_title(id, kind, tkey, tmdb_id, ext_id, name, year),
