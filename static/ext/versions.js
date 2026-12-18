@@ -30,7 +30,7 @@ EXT.detail.push(d=>{
   return `<div data-vs-root="${d.id}" style="margin:8px 0">
     <div>${badgesOf(d)}${d.versions>1?' '+badge(d.versions+' versies'):''}</div>
     <div id="vs-list" class="mut"></div>
-    <div class="mut" style="margin-top:6px">TMDB: ${d.tmdb_id?`<code>${esc(d.tmdb_id)}</code>`:'niet gekoppeld'}
+    <div class="mut" style="margin-top:6px">TMDB: ${d.tmdb_id?`<a href="https://www.themoviedb.org/${d.kind==='series'?'tv':'movie'}/${encodeURIComponent(d.tmdb_id)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Openen op themoviedb.org"><code>${esc(d.tmdb_id)}</code> ↗</a>`:'niet gekoppeld'}
       <button class="chip" data-vs-tm="${d.id}">${d.tmdb_id?'Wijzig':'Koppel'} TMDB-id</button></div>
     <div id="vs-tm"></div></div>`;
 });

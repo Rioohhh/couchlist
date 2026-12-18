@@ -32,6 +32,8 @@ EN = {
     "📺 Nieuw bij je provider": "📺 New at your provider",
     "📺 Nieuw in de afgelopen 24 uur": "📺 New in the last 24 hours",
     "⏰ Je IPTV-abonnement \"{}\" loopt over {} dagen af ({}).": "⏰ Your IPTV subscription \"{}\" expires in {} days ({}).",
+    "⛔ Je IPTV-abonnement \"{}\" is verlopen ({}) en is automatisch uitgezet. Verleng je het, dan gaat het vanzelf weer aan.": "⛔ Your IPTV subscription \"{}\" has expired ({}) and was switched off automatically. Renew it and it switches back on by itself.",
+    "✅ Je IPTV-abonnement \"{}\" is verlengd en staat weer aan.": "✅ Your IPTV subscription \"{}\" has been renewed and is switched on again.",
     "• {} nieuwe {}; beste: {}": "• {} new {}; top: {}",
     "film": "movie", "serie": "series", "films": "movies", "series": "series",
     "⚠️ Ophalen van {} ({}) is {}x achter elkaar mislukt: {}": "⚠️ Fetching {} ({}) failed {} times in a row: {}",

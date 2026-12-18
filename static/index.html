@@ -242,7 +242,7 @@ const longDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00:00').toLoca
 // Titels zonder taalcode en (in afleveringen) zonder herhaalde serienaam.
 const epTitle=e=>cleanName(String(e.title||'').replace(/^.*?S\d+E\d+\s*[-–]?\s*/i,''))||'Aflevering '+e.num;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy)});
-const S={view:'nieuw',meta:null,fs:{},f:{kind:'all',days:+(localStorage.getItem('days')??7),q:'',cat:'',year:'',status:'',order:'new',hide_seen:false,lang:JSON.parse(localStorage.getItem('lang')||'[]')},items:[],total:0};
+const S={view:'nieuw',meta:null,fs:{},f:{kind:'all',days:+(localStorage.getItem('days')??7),q:'',cat:'',year:'',genre:'',status:'',order:'new',hide_seen:false,lang:JSON.parse(localStorage.getItem('lang')||'[]')},items:[],total:0};
 const VIEWS=[['nieuw','Aanbod'],['vod','Films'],['series','Series'],['watch','Zoeklijst'],['cats','Categorieën'],['set','Instellingen']];
 // Uitbreidingen (static/ext/*.js) registreren zich hier: EXT.views.push({id,label,render}), EXT.settings.push(async()=>html),
 // EXT.detail.push(item=>html), EXT.bind.push(()=>{}) na het tekenen van Instellingen.
@@ -338,9 +338,9 @@ $('#refresh').onclick=async()=>{await post('/api/refresh',{});$('#sync').textCon
 
 async function go(){
   // Zoekterm, categorie, jaar, status en sortering horen bij de pagina, niet bij de hele app.
-  if(S.fview!==S.view){const K=['q','cat','year','status','order'];
+  if(S.fview!==S.view){const K=['q','cat','year','genre','status','order'];
     if(S.fview)S.fs[S.fview]=Object.fromEntries(K.map(k=>[k,S.f[k]]));
-    Object.assign(S.f,{q:'',cat:'',year:'',status:'',order:'new'},S.fs[S.view]);S.fview=S.view}
+    Object.assign(S.f,{q:'',cat:'',year:'',genre:'',status:'',order:'new'},S.fs[S.view]);S.fview=S.view}
   renderHead();const x=EXT.views.find(v=>v.id===S.view);
   if((sectionOf(S.view)||{}).id==='beheer'){S.pin=await api('/api/pin');renderHead();if(S.pin.set&&!S.pin.open)return pinScreen()}
   let box=$('#main');if(x){box=document.createElement('div');$('#main').replaceChildren(box)}
@@ -388,11 +388,12 @@ async function fetchItems(reset=true,keep=0){
   const f=S.f,p=new URLSearchParams({kind:S.view==='nieuw'?f.kind:S.view,q:f.q,order:f.order,per:Math.max(60,keep),offset:reset?0:S.items.length});
   if(S.view==='nieuw'&&f.days&&!f.q)p.set('days',f.days);
   if(S.view!=='nieuw'){if(f.cat)p.set('cat',f.cat);if(f.year)p.set('year',f.year);if(f.status)p.set('status',f.status)}
+  if(f.genre)p.set('genre',f.genre);
   if(f.hide_seen)p.set('hide_seen','1');if(f.lang.length)p.set('lang',f.lang.join(','));
   const d=await api('/api/items?'+p);S.total=d.total;S.items=reset?d.items:S.items.concat(d.items);
 }
 function gridHtml(){
-  if(!S.total){const f=S.f,act=f.q||f.cat||f.year||f.status||f.hide_seen||f.lang.length;
+  if(!S.total){const f=S.f,act=f.q||f.cat||f.year||f.genre||f.status||f.hide_seen||f.lang.length;
     return `<div class="card"><p>${f.q?'Niets gevonden voor “'+esc(f.q)+'”.':'Niets gevonden.'}</p><div class="row">${act?'<button id="fclr">Filters wissen</button>':''}${f.q?'<button id="towatch">Op de zoeklijst zetten</button>':''}</div></div>`}
   return `<div class="mut" style="margin-bottom:8px">${plural(S.total,'titel','titels')}</div><div class="grid">${S.items.map(tile).join('')}</div>`+
    (S.items.length<S.total?'<p><button id="more">Meer laden</button></p>':'');
@@ -400,11 +401,11 @@ function gridHtml(){
 async function paint(){
   $('#grid').innerHTML=gridHtml();
   const mb=$('#more');if(mb)mb.onclick=async()=>{await fetchItems(false);paint()};
-  const fc=$('#fclr');if(fc)fc.onclick=()=>{Object.assign(S.f,{q:'',cat:'',year:'',status:'',hide_seen:false,lang:[]});localStorage.setItem('lang','[]');go()};
+  const fc=$('#fclr');if(fc)fc.onclick=()=>{Object.assign(S.f,{q:'',cat:'',year:'',genre:'',status:'',hide_seen:false,lang:[]});localStorage.setItem('lang','[]');go()};
   const tw=$('#towatch');if(tw)tw.onclick=async()=>{const q=S.f.q;S.f.q='';S.view='watch';history.pushState({v:'watch'},'','#watch');await go();$('#wq').value=q;$('#wq').focus()};
 }
 let qt;
-function filterBtn(){const f=S.f,n=(S.view==='nieuw'?[f.hide_seen,f.lang.length]:[f.cat,f.year,f.status,f.hide_seen,f.lang.length]).filter(Boolean).length;
+function filterBtn(){const f=S.f,n=(S.view==='nieuw'?[f.hide_seen,f.genre,f.lang.length]:[f.cat,f.year,f.genre,f.status,f.hide_seen,f.lang.length]).filter(Boolean).length;
   return `<button class="chip fbtn" id="fbtn" aria-expanded="${document.body.classList.contains('flt-open')}">Filters${n?' ('+n+')':''}</button>`}
 function bindFilterBtn(){$('#fbtn').onclick=e=>e.currentTarget.setAttribute('aria-expanded',document.body.classList.toggle('flt-open'))}
 function searchBox(){return `<input id="q" placeholder="Zoeken…" value="${esc(S.f.q)}" style="min-width:200px">`}
@@ -415,7 +416,7 @@ function bindSearch(cb){cb=cb||load;$('#q').oninput=e=>{S.f.q=e.target.value;cle
 async function loadLangs(){
   const f=S.f,nw=S.view==='nieuw',p=new URLSearchParams({facet:'lang',kind:nw?f.kind:S.view,q:f.q});
   if(nw){if(f.days&&!f.q)p.set('days',f.days)}else{if(f.status)p.set('status',f.status);if(f.year)p.set('year',f.year);if(f.cat)p.set('cat',f.cat)}
-  if(f.hide_seen)p.set('hide_seen','1');
+  if(f.hide_seen)p.set('hide_seen','1');if(f.genre)p.set('genre',f.genre);
   const map=Object.fromEntries((await api('/api/facets?'+p)).rows.map(x=>[x.id,x.n]));
   f.lang.forEach(l=>{if(!(l in map))map[l]=0});
   $('#langs').innerHTML=(Object.keys(map).length?'<span class="mut">Taal:</span>':'')+Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([l,n])=>`<button class="chip ${f.lang.includes(l)?'on':''}" data-l="${esc(l)}">${l==='MULTI'?'Meertalig':l==='OVERIG'?'Overig':esc(l)} <span style="opacity:.7">${n.toLocaleString(LOC)}</span></button>`).join('')+(f.lang.length?'<button class="chip" id="lclr">✕ alle talen</button>':'');
@@ -430,24 +431,39 @@ async function vNieuw(){
   $('#main').innerHTML=`<div class="bar">${searchBox()}
     ${[['all','Alles'],['vod','Films'],['series','Series']].map(([k,n])=>`<button class="chip ${f.kind===k?'on':''}" aria-pressed="${f.kind===k}" data-k="${k}">${n}</button>`).join('')}
     <span class="sp"></span><label class="mut">Toegevoegd <select id="days">${[[0,'Altijd'],[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen']].map(([k,n])=>`<option value="${k}" ${+f.days===k?'selected':''}>${n}</option>`).join('')}</select></label>
-    ${filterBtn()}<div class="flt">${hideSeenBox()}</div></div><div class="bar flt" id="langs"></div><p class="mut" id="qnote" style="margin:0 0 8px"></p><div id="grid"></div>`;
+    ${filterBtn()}<div class="flt"><select id="gn" aria-label="Genre"></select>${hideSeenBox()}</div></div><div class="bar flt" id="langs"></div><p class="mut" id="qnote" style="margin:0 0 8px"></p><div id="grid"></div>`;
   bindFilterBtn();
   document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{f.kind=b.dataset.k;vNieuw()});
   $('#days').onchange=e=>{f.days=+e.target.value;localStorage.setItem('days',f.days);vNieuw()};
+  $('#gn').onchange=e=>{f.genre=e.target.value;vNieuw()};
   $('#hs').onchange=e=>{f.hide_seen=e.target.checked;vNieuw()};
-  const re=async()=>{$('#qnote').textContent=f.q&&f.days?'Zoeken kijkt in het hele aanbod, los van de periode.':'';loadLangs();await load()};
+  const re=async()=>{$('#qnote').textContent=f.q&&f.days?'Zoeken kijkt in het hele aanbod, los van de periode.':'';loadLangs();loadGenres();await load()};
   bindSearch(re);await re();
+}
+function fillGenres(rows){
+  const f=S.f,el=$('#gn');if(!el)return;
+  if(f.genre&&!rows.some(r=>r.id===f.genre))rows=rows.concat({id:f.genre,n:0});
+  el.innerHTML=`<option value="">Alle genres</option>`+rows.map(r=>`<option value="${esc(r.id)}" ${f.genre===r.id?'selected':''}>${esc(r.id)} (${r.n.toLocaleString(LOC)})</option>`).join('');
+}
+async function loadGenres(){
+  const f=S.f,nw=S.view==='nieuw',p=new URLSearchParams({facet:'genre',kind:nw?f.kind:S.view,q:f.q});
+  if(nw){if(f.days&&!f.q)p.set('days',f.days)}else{if(f.status)p.set('status',f.status);if(f.year)p.set('year',f.year);if(f.cat)p.set('cat',f.cat)}
+  if(f.hide_seen)p.set('hide_seen','1');if(f.lang.length)p.set('lang',f.lang.join(','));
+  fillGenres((await api('/api/facets?'+p)).rows);
 }
 async function facets(again){
   const f=S.f,base=new URLSearchParams({kind:S.view,q:f.q});
   if(f.status)base.set('status',f.status);if(f.hide_seen)base.set('hide_seen','1');if(f.lang.length)base.set('lang',f.lang.join(','));
   const pc=new URLSearchParams(base),py=new URLSearchParams(base);
   if(f.year)pc.set('year',f.year);if(f.cat)py.set('cat',f.cat);
-  const [c,y]=await Promise.all([api('/api/facets?facet=cat&'+pc),api('/api/facets?facet=year&'+py)]);
+  if(f.genre){pc.set('genre',f.genre);py.set('genre',f.genre)}
+  const pg=new URLSearchParams(base);if(f.cat)pg.set('cat',f.cat);if(f.year)pg.set('year',f.year);
+  const [c,y,gn]=await Promise.all([api('/api/facets?facet=cat&'+pc),api('/api/facets?facet=year&'+py),api('/api/facets?facet=genre&'+pg)]);
   let reset=false;
   if(f.cat&&!c.rows.some(r=>String(r.id)===String(f.cat))){f.cat='';reset=true}
   if(f.year&&!y.rows.some(r=>String(r.id)===String(f.year))){f.year='';reset=true}
   if(reset&&!again)return facets(true);
+  fillGenres(gn.rows);
   const tot=c.rows.reduce((x,r)=>x+r.n,0);
   $('#cat').innerHTML=`<option value="">Alle categorieën (${c.rows.length} · ${tot.toLocaleString(LOC)} titels)</option>`+c.rows.map(r=>`<option value="${esc(r.id)}" ${String(f.cat)===String(r.id)?'selected':''}>${esc(cleanCat(r.name))} (${r.n.toLocaleString(LOC)})</option>`).join('');
   $('#yr').innerHTML=`<option value="">Alle jaren</option>`+y.rows.map(r=>`<option value="${esc(r.id)}" ${String(f.year)===String(r.id)?'selected':''}>${esc(r.id)} (${r.n.toLocaleString(LOC)})</option>`).join('');
@@ -458,11 +474,13 @@ async function vBrowse(){
     ${searchBox()}${filterBtn()}<div class="flt">
     <select id="yr" aria-label="Jaar"></select>
     <select id="cat" aria-label="Categorie" style="max-width:340px"></select>
+    <select id="gn" aria-label="Genre"></select>
     <select id="st" aria-label="Status">${[['','Alles'],['unseen','Niet gezien'],['want','Mijn lijst'],['bezig','Bezig'],['seen','Gezien'],['ignore','Genegeerd']].map(([k,n])=>`<option value="${k}" ${f.status===k?'selected':''}>${n}</option>`).join('')}</select>
     <select id="ord" aria-label="Sorteren">${[['new','Nieuwste'],['name','Naam'],['rating','Beoordeling'],['year','Jaar']].map(([k,n])=>`<option value="${k}" ${f.order===k?'selected':''}>${n}</option>`).join('')}</select>
     ${hideSeenBox()}</div></div><div class="bar flt" id="langs"></div><div id="grid"></div>`;
   bindFilterBtn();
   const re=async()=>{await facets();loadLangs();await load()};
+  $('#gn').onchange=e=>{f.genre=e.target.value;re()};
   $('#cat').onchange=e=>{f.cat=e.target.value;re()};$('#yr').onchange=e=>{f.year=e.target.value;re()};
   $('#st').onchange=e=>{f.status=e.target.value;re()};
   $('#ord').onchange=e=>{f.order=e.target.value;re()};$('#hs').onchange=e=>{f.hide_seen=e.target.checked;re()};
@@ -724,8 +742,7 @@ async function openItem(id){
 function seasonsHtml(d,openS){
   const list=Object.entries(d.seasons||{});
   if(!list.length)return '<p class="mut">De afleveringen zijn nog niet opgehaald. <button class="chip" id="epretry">Opnieuw proberen</button></p>';
-  const first=(list.find(([,eps])=>eps.some(e=>!e.seen))||list[0])[0];
-  return `<div class="eps">${list.map(([s,eps])=>`<details class="seas" data-s="${esc(s)}" ${(openS?openS.has(s):s===first)?'open':''}><summary><b>Seizoen ${esc(s)}</b><span class="mut">${eps.filter(e=>e.seen).length} van ${eps.length} gezien</span></summary>
+  return `<div class="eps">${list.map(([s,eps])=>`<details class="seas" data-s="${esc(s)}" ${(openS&&openS.has(s))?'open':''}><summary><b>Seizoen ${esc(s)}</b><span class="mut">${eps.filter(e=>e.seen).length} van ${eps.length} gezien</span></summary>
     <div class="row"><button data-season="${esc(s)}" class="chip">Alles in dit seizoen gezien</button></div>
     ${eps.map(e=>`<div class="ep"><button class="sw ${e.seen?'on':''}" role="switch" aria-checked="${!!e.seen}" aria-label="Gezien: aflevering ${e.num}" data-ep="${esc(e.id)}"></button><span>${epTitle(e)==='Aflevering '+e.num?esc(epTitle(e)):e.num+'. '+esc(epTitle(e))}</span></div>`).join('')}</details>`).join('')}</div>`;
 }

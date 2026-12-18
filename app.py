@@ -401,7 +401,7 @@ def run_all(only=None):
         else:
             X("delete from meta where k='deferred'")
         X("insert or replace into meta values('last_sync',?)", str(int(time.time())))
-        for fn in (check_watches, check_expiry, maybe_digest, *EXT["after_sync"]):
+        for fn in (check_watches, auto_expire, check_expiry, maybe_digest, *EXT["after_sync"]):
             try:
                 fn()
             except Exception:  # noqa: BLE001
@@ -458,7 +458,7 @@ def tmdb_title(name):
     return re.sub(r"\s+", " ", n).strip(" -:")
 
 
-TODO_SQL = ("from items i where i.removed_at is null and i.tmdb_try=0 and (i.year='' or i.poster='') and exists("
+TODO_SQL = ("from items i where i.removed_at is null and i.tmdb_try=0 and exists("
             "select 1 from profiles p where not exists(select 1 from hidden h where h.profile_id=p.id "
             "and h.kind=i.kind and h.cat_id=i.cat_id))")
 
@@ -810,7 +810,7 @@ SD = "max(i.new_date, i.upd_date)"
 
 
 def item_query(pid, kind, q="", cat=None, days=None, status=None, hide_seen=False, include_hidden=False,
-               removed=False, order="new", limit=60, offset=0, extra="", extra_args=(), count=False, year=None, facet=None, lang=None):
+               removed=False, order="new", limit=60, offset=0, extra="", extra_args=(), count=False, year=None, facet=None, lang=None, genre=None):
     w, a = [], []
     if kind and kind != "all":
         w.append("i.kind=?")
@@ -839,6 +839,9 @@ def item_query(pid, kind, q="", cat=None, days=None, status=None, hide_seen=Fals
     if year:
         w.append("i.year=?")
         a.append(str(year))
+    if genre:  # TMDB-genres staan als |Actie|Thriller| in hh_meta (features/household.py)
+        w.append("exists(select 1 from hh_meta gm where gm.kind=i.kind and gm.tmdb_id=i.tmdb_id and gm.genres like ?)")
+        a.append(f"%|{genre}|%")
     if facet == "year":
         w.append("i.year<>''")
     if days:
@@ -871,6 +874,9 @@ def item_query(pid, kind, q="", cat=None, days=None, status=None, hide_seen=Fals
                 f"group by i.cat_id order by lower(max(i.cat_name))"), [pid] + a
     if facet == "lang":
         return f"select i.lang id, count(*) n {frm}{where} group by i.lang order by n desc", [pid] + a
+    if facet == "genre":
+        return (f"select gm.genres id, count(*) n {frm} join hh_meta gm on gm.kind=i.kind and gm.tmdb_id=i.tmdb_id "
+                f"and gm.genres<>''{where} group by gm.genres"), [pid] + a
     if facet == "year":
         return f"select i.year id, count(*) n {frm}{where} group by i.year order by i.year desc", [pid] + a
     orders = {"new": f"{SD} desc, i.year desc, i.name", "name": "i.norm", "rating": "coalesce(i.rating,0) desc, i.name",
@@ -1053,6 +1059,55 @@ def check_watches():
                             [(w["id"], r["id"], now) for w, new in lst for r in new])
             con.commit()
             con.close()
+
+
+def _acc_expired(ui, now):
+    exp = inum(ui.get("exp_date")) if ui else 0
+    return bool(ui) and ((exp and exp <= now) or str(ui.get("status") or "").lower() == "expired"), exp
+
+
+def _alert_all(txt):
+    targets = {}
+    for p in Q("select * from profiles order by id"):
+        k = dest_key(p)
+        if k:
+            targets.setdefault(k, p)
+    return all([send_alert(p, txt) for p in targets.values()]) if targets else True
+
+
+def auto_expire():
+    """Zet een abonnement uit zodra de provider het als verlopen meldt; zet het weer aan na verlenging."""
+    now = int(time.time())
+    for pv in provs():
+        acc = Q("select v from meta where k=?", f"account_{pv['id']}")
+        try:
+            ui = json.loads(acc[0]["v"]) if acc else {}
+        except ValueError:
+            continue
+        gone, exp = _acc_expired(ui, now)
+        if not gone:
+            continue
+        X("update providers set enabled=0 where id=?", pv["id"])
+        X("insert or replace into meta values(?,?)", f"autooff_{pv['id']}", str(exp))
+        key = f"autooff_alert_{pv['id']}_{exp}"
+        if not Q("select 1 from meta where k=?", key):
+            when = time.strftime("%d-%m-%Y", time.localtime(exp)) if exp else ""
+            if _alert_all(L("⛔ Je IPTV-abonnement \"{}\" is verlopen ({}) en is automatisch uitgezet. Verleng je het, dan gaat het vanzelf weer aan.",
+                            pv["name"], when)):
+                X("insert or replace into meta values(?,?)", key, "1")
+    for pv in provs(enabled=False):  # automatisch uitgezet: kijk of het is verlengd
+        if pv["enabled"] or not Q("select 1 from meta where k=?", f"autooff_{pv['id']}"):
+            continue
+        try:
+            ui = api(pv).get("user_info", {})
+        except Exception:  # noqa: BLE001
+            continue
+        X("insert or replace into meta values(?,?)", f"account_{pv['id']}", json.dumps(ui))
+        gone, _ = _acc_expired(ui, now)
+        if not gone and ui:
+            X("update providers set enabled=1 where id=?", pv["id"])
+            X("delete from meta where k=?", f"autooff_{pv['id']}")
+            _alert_all(L("✅ Je IPTV-abonnement \"{}\" is verlengd en staat weer aan.", pv["name"]))
 
 
 def check_expiry():
@@ -1272,7 +1327,7 @@ def api_items():
     p = cur_profile()
     a = request.args
     kw = dict(q=a.get("q", ""), cat=a.get("cat") or None, days=a.get("days") or None, status=a.get("status") or None,
-              year=a.get("year") or None, lang=a.get("lang") or None, order=a.get("order", "new"), removed=a.get("removed") == "1", hide_seen=a.get("hide_seen") == "1")
+              year=a.get("year") or None, lang=a.get("lang") or None, genre=a.get("genre") or None, order=a.get("order", "new"), removed=a.get("removed") == "1", hide_seen=a.get("hide_seen") == "1")
     per = min(int(a.get("per", 60)), 2000)
     off = int(a.get("offset", 0))
     kind = a.get("kind", "all")
@@ -1294,9 +1349,22 @@ def api_facets():
     a = request.args
     kw = dict(q=a.get("q", ""), cat=a.get("cat") or None, status=a.get("status") or None,
               hide_seen=a.get("hide_seen") == "1", year=a.get("year") or None, days=a.get("days") or None,
-              lang=None if a.get("facet") == "lang" else (a.get("lang") or None))
+              lang=None if a.get("facet") == "lang" else (a.get("lang") or None),
+              genre=None if a.get("facet") == "genre" else (a.get("genre") or None))
     sql, args = item_query(p["id"], a.get("kind", "all"), facet=a.get("facet", "cat"), **kw)
-    return jsonify(rows=[dict(r) for r in Q(sql, *args)])
+    try:
+        rows = [dict(r) for r in Q(sql, *args)]
+    except Exception:  # noqa: BLE001  (genre-tabel ontbreekt als de module household uit staat)
+        if a.get("facet") != "genre":
+            raise
+        rows = []
+    if a.get("facet") == "genre":  # |Actie|Thriller| splitsen en per genre optellen
+        cnt = {}
+        for r in rows:
+            for gname in [x for x in (r["id"] or "").split("|") if x]:
+                cnt[gname] = cnt.get(gname, 0) + r["n"]
+        rows = [dict(id=k, n=v) for k, v in sorted(cnt.items(), key=lambda kv: kv[0].lower())]
+    return jsonify(rows=rows)
 
 
 PRIO = ("seen", "bezig", "want", "ignore")

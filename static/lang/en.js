@@ -131,6 +131,8 @@ Object.assign(window.I18N_DICT.en=window.I18N_DICT.en||{},{
 "alarm aan/uit":"alert on/off",
 "Alle categorieën ({} · {} titels)":"All categories ({} · {} titles)",
 "Alle jaren":"All years",
+"Alle genres":"All genres",
+"Genre":"Genre",
 "Alle markeringen van {} titel(s) wissen?":"Clear all marks from {} title(s)?",
 "Alle markeringen wissen":"Clear all marks",
 "Alle zichtbare kanalen":"All visible channels",
