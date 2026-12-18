@@ -44,15 +44,17 @@ Evolution API is a third-party, unofficial WhatsApp gateway. Using it is at your
 
 ## Getting started
 
-You need Docker with Compose 2.24 or newer.
+You need Docker with Compose 2.24 or newer. A ready-made image (amd64 and arm64) is published on every change at `ghcr.io/rioohhh/couchlist`, so there is nothing to build:
 
 ```
-git clone https://github.com/Rioohhh/couchlist.git
-cd couchlist
-docker compose up -d --build
+mkdir couchlist && cd couchlist
+curl -O https://raw.githubusercontent.com/Rioohhh/couchlist/main/compose.yml
+docker compose up -d
 ```
 
-Data is stored in `./data`.
+Data is stored in `./data`. Prefer to build it yourself? Clone the repository and run `docker compose up -d --build`.
+
+The image tags are `latest` (newest on `main`), a version such as `1.2.0` for releases, and a short commit id.
 
 ## First-run setup
 
@@ -72,9 +74,11 @@ You do not need an `.env` file; `.env.example` shows what you can fix with one.
 ## Updating
 
 ```
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
+
+If you built it yourself: `git pull` and `docker compose up -d --build`.
 
 ## Menu PIN
 

@@ -1,7 +1,7 @@
 services:
   couchlist:
-    build: .
-    image: couchlist:local
+    image: ghcr.io/rioohhh/couchlist:latest
+    build: .                # alleen nodig als je zelf wilt bouwen: docker compose up -d --build
     container_name: couchlist
     restart: unless-stopped
     env_file:               # optioneel: alles kan ook in de webpagina
