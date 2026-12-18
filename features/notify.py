@@ -451,6 +451,15 @@ def register(core):  # noqa: C901
                    hidden=[dict(profile=slug.get(r["profile_id"]), kind=r["kind"], cat_id=r["cat_id"], cat_name=r["name"])
                            for r in Q("select h.*, c.name from hidden h left join cats c on c.kind=h.kind and c.cat_id=h.cat_id")
                            if slug.get(r["profile_id"])])
+        out["extra"] = [dict(profile=slug.get(r["profile_id"]), kind=r["kind"], ext_id=r["ext_id"], status=r["status"])
+                        for r in Q("select * from state_extra") if slug.get(r["profile_id"])]
+        out["ratings"] = [dict(profile=slug.get(r["profile_id"]), kind=r["kind"], ext_id=r["ext_id"], stars=r["stars"])
+                          for r in Q("select * from ratings") if slug.get(r["profile_id"])]
+        out["playlists"] = [dict(profile=slug.get(l["profile_id"]), name=l["name"],
+                                 smart=json.loads(l["smart"]) if l["smart"] else None,
+                                 items=[[r["kind"], r["ext_id"]] for r in Q("select kind, ext_id from pl_item where list_id=?", l["id"])]
+                                 if not l["src"] else [])
+                            for l in Q("select * from pl_list order by id") if slug.get(l["profile_id"])]
         body = json.dumps(out, ensure_ascii=False, indent=1)
         return Response(body, mimetype="application/json", headers={
             "Content-Disposition": f"attachment; filename=iptv-export-{time.strftime('%Y%m%d')}.json"})
@@ -493,6 +502,27 @@ def register(core):  # noqa: C901
                     continue
             if con.execute("insert or ignore into hidden values(?,?,?)", (pid, kind, cid)).rowcount:
                 cnt["verborgen"] += 1
+        for s in d.get("extra") or []:
+            pid = slug2id.get(s.get("profile"))
+            if pid and s.get("kind") in ("vod", "series") and s.get("status") in core.PRIO:
+                con.execute("insert or ignore into state_extra values(?,?,?,?)", (pid, s["kind"], str(s.get("ext_id")), s["status"]))
+        for r in d.get("ratings") or []:
+            pid = slug2id.get(r.get("profile"))
+            if pid and r.get("kind") in ("vod", "series") and 1 <= core.inum(r.get("stars")) <= 5:
+                con.execute("insert or ignore into ratings values(?,?,?,?,?)",
+                            (pid, r["kind"], str(r.get("ext_id")), core.inum(r.get("stars")), now()))
+        for l in d.get("playlists") or []:
+            pid, nm = slug2id.get(l.get("profile")), str(l.get("name") or "")[:40]
+            if not pid or not nm:
+                continue
+            have = {r[0].lower() for r in con.execute("select name from pl_list where profile_id=?", (pid,))}
+            if nm.lower() in have or len(have) >= 10:
+                continue
+            smart = json.dumps(l["smart"], ensure_ascii=False) if isinstance(l.get("smart"), dict) else None
+            lid = con.execute("insert into pl_list(profile_id,name,created,smart) values(?,?,?,?)", (pid, nm, now(), smart)).lastrowid
+            for k, e in l.get("items") or []:
+                if k in ("vod", "series"):
+                    con.execute("insert or ignore into pl_item values(?,?,?)", (lid, k, str(e)))
         con.commit()
         con.close()
         for w in d.get("watch") or []:

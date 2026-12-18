@@ -18,10 +18,12 @@ function progHtml(pr){
 }
 
 async function render(el){
-  el.innerHTML=`<div class="bar"><button class="chip ${L.tab==='nu'?'on':''}" data-lt="nu">Nu & straks</button>
-    <button class="chip ${L.tab==='cats'?'on':''}" data-lt="cats">Lijsten & kanalen</button><span class="sp"></span>
-    <span class="mut">profiel <b>${esc(S.meta.profile.name)}</b></span></div><div id="lt-body"><p class="mut">laden…</p></div>`;
-  el.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{L.tab=b.dataset.lt;L.list=null;render(el)});
+  // De tabbladen staan in de vaste tabbalk bovenaan, net als bij de andere pagina's.
+  const st=$('#subtabs');
+  st.innerHTML=`<button class="chip ${L.tab==='nu'?'on':''}" aria-pressed="${L.tab==='nu'}" data-lt="nu">Nu & straks</button><button class="chip ${L.tab==='cats'?'on':''}" aria-pressed="${L.tab==='cats'}" data-lt="cats">Lijsten & kanalen</button>`;
+  if(typeof showTab==='function')showTab(st);
+  el.innerHTML='<div id="lt-body"><p class="mut">laden…</p></div>';
+  st.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{L.tab=b.dataset.lt;L.list=null;render(el)});
   if(L.tab==='nu')guide(el);else if(L.list!==null)channels();else cats();
 }
 
@@ -34,7 +36,7 @@ async function load(more){
 
 async function guide(el){
   const d=await load(false),body=$('#lt-body');
-  if(!d.enabled){body.innerHTML='<div class="card"><p>Live-tv staat nog uit. Zet het per abonnement aan bij <b>Instellingen → Live-tv & gids</b>. Daarna worden de kanalen bij de volgende ophaalronde opgehaald.</p></div>';return}
+  if(!d.enabled){body.innerHTML='<div class="card"><p>Live-tv staat nog uit. Zet het per abonnement aan; daarna worden de kanalen bij de volgende ophaalronde opgehaald.</p><p>'+goSet('aanbod','Abonnementen')+'</p></div>';return}
   const opts=[['','Alle zichtbare kanalen'],['fav',`★ Favorieten (${d.favs})`]].concat(d.dead?[['dead',`⚠ Mogelijk dood (${d.dead})`]]:[])
     .concat(d.cats.filter(c=>L.hid||!c.hidden).map(c=>[String(c.id),`${cleanCat(c.name)} (${c.n})${c.hidden?' · verborgen':''}`]));
   body.innerHTML=`<div class="bar"><input id="lt-q" placeholder="Kanaal zoeken…" value="${esc(L.q)}" style="min-width:200px">
@@ -51,11 +53,11 @@ async function guide(el){
 function paint(){
   const el=$('#lt-list');if(!el)return;
   el.innerHTML=`<div class="mut" style="margin-bottom:6px">${L.total} kanalen</div><div class="card" style="padding:4px 12px"><table class="lt-g">${L.items.map((c,k)=>`<tr style="${c.hidden||c.hcat?'opacity:.45':''}">
-    <td style="width:34px"><button class="chip ${c.fav?'on':''}" data-lfav="${c.id}" title="favoriet">★</button></td>
+    <td style="width:34px"><button class="chip ${c.fav?'on':''}" data-lfav="${c.id}" title="favoriet" aria-label="Favoriet: ${esc(c.name)}">★</button></td>
     <td style="width:48px">${c.icon?`<img src="${esc(c.icon)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:44px;max-height:28px" onerror="this.remove()">`:''}</td>
     <td style="min-width:150px"><b data-notr>${esc(c.name)}</b>${c.dead?' <span class="err" title="De nachtelijke controle vond dit kanaal twee keer niet">⚠ mogelijk dood</span>':''}${k&&L.items[k-1].cat_id===c.cat_id?'':`<div class="mut"><a href="#" data-lopen="${c.cat_id}" title="Alle kanalen van deze lijst"><span data-notr>${esc(cleanCat(c.cat))}</span> ›</a></div>`}</td>
     <td>${progHtml(c.progs)}</td>
-    <td style="width:40px"><button class="chip" data-lhide="${c.id}" data-h="${c.hidden?1:0}" title="${c.hidden?'weer tonen':'verbergen voor dit profiel'}" aria-label="${c.hidden?'Kanaal weer tonen':'Kanaal verbergen'}">${c.hidden?'Toon':'✕'}</button></td></tr>`).join('')}</table></div>`+
+    <td style="width:40px"><button class="chip" data-lhide="${c.id}" data-h="${c.hidden?1:0}" title="${c.hidden?'weer tonen':'verbergen voor dit profiel'}" aria-label="${c.hidden?'Kanaal weer tonen':'Kanaal verbergen'}: ${esc(c.name)}">${c.hidden?'Toon':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>'}</button></td></tr>`).join('')}</table></div>`+
     (L.items.length<L.total?'<p><button id="lt-more">Meer laden</button></p>':'');
   el.querySelectorAll('[data-lfav]').forEach(b=>b.onclick=async()=>{const on=!b.classList.contains('on');await post('/api/livetv/fav',{id:+b.dataset.lfav,fav:on});b.classList.toggle('on',on)});
   el.querySelectorAll('[data-lhide]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.lhide,hide=b.dataset.h!=='1',set=async h=>{await post('/api/livetv/hidden',{kind:'ch',id,hidden:h});await load(false);paint()};await set(hide);
@@ -64,7 +66,8 @@ function paint(){
   const m=$('#lt-more');if(m)m.onclick=async()=>{await load(true);paint()};
 }
 
-function openList(id){L.tab='cats';L.list=id;L.cq='';render($('#main'));window.scrollTo(0,0)}
+function openList(id){history.replaceState({...history.state,v:'gids',lt:L.tab},'','#gids');L.tab='cats';L.list=id;L.cq='';history.pushState({v:'gids',list:id},'','#gids');render($('#main'));window.scrollTo(0,0)}
+addEventListener('popstate',e=>{if(S.view!=='gids'||$('#ov'))return;const l=e.state?.list??null;if(l!==L.list){L.list=l;if(l!==null)L.tab='cats';else if(e.state?.lt)L.tab=e.state.lt;render($('#main'))}});
 
 // naam vervangen door een invoerveld; Enter of ✓ bewaart, Esc annuleert
 function editName(cell,kind,id,name,done){
@@ -92,8 +95,8 @@ async function channels(){
       ${renamed?'<button class="chip" id="lc-restore">↩ Alle originele namen in deze lijst</button>':''}</div>
     <div class="mut" id="lc-count" style="margin-bottom:6px"></div>
     <div class="card" style="padding:4px 12px"><table id="lc-t" class="lt-c">${d.chans.map(c=>`<tr data-id="${c.id}" data-s="${esc((c.name+' '+c.orig).toLowerCase())}" style="${c.hidden?'opacity:.45':''}">
-      <td style="width:50px"><button class="sw ${c.hidden?'':'on'}" data-on aria-label="kanaal aan/uit"></button></td>
-      <td style="width:34px"><button class="chip ${c.fav?'on':''}" data-fav title="favoriet">★</button></td>
+      <td style="width:50px"><button class="sw ${c.hidden?'':'on'}" data-on aria-label="kanaal aan/uit: ${esc(c.name)}"></button></td>
+      <td style="width:34px"><button class="chip ${c.fav?'on':''}" data-fav title="favoriet" aria-label="Favoriet: ${esc(c.name)}">★</button></td>
       <td style="width:48px">${c.icon?`<img src="${esc(c.icon)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:44px;max-height:28px" onerror="this.remove()">`:''}</td>
       <td data-name><b data-notr>${esc(c.name)}</b>${c.dead?' <span class="err">⚠ mogelijk dood</span>':''}${c.name!==c.orig?`<div class="mut">Origineel: ${nm(c.orig)}</div>`:''}</td>
       <td style="width:90px;text-align:right;white-space:nowrap"><button class="chip" data-ren title="Hernoemen">✎</button>${c.name!==c.orig?' <button class="chip" data-orig title="Originele naam terugzetten">↩</button>':''}</td></tr>`).join('')}</table></div>`;
@@ -104,15 +107,15 @@ async function channels(){
     $('#lc-count').textContent=`${shown().length} kanalen`};
   filter();
   $('#lc-q').oninput=e=>{L.cq=e.target.value;filter()};
-  $('#lc-back').onclick=()=>{L.list=null;cats();window.scrollTo(0,0)};
+  $('#lc-back').onclick=()=>{if(history.state?.list)return history.back();L.list=null;cats();window.scrollTo(0,0)};
   $('#lc-ren').onclick=()=>editName($('#lc-title'),'cat',id,d.name,again);
   const o=$('#lc-orig');if(o)o.onclick=async()=>{await post('/api/livetv/rename',{kind:'cat',id,name:''});again()};
   $('#lc-on').onclick=async()=>{await post('/api/livetv/hidden',{kind:'cat',id,hidden:!d.hidden});again()};
   // Alles aan/uit geldt voor wat je nu ziet, dus ook na zoeken
   const all=async hidden=>{await post('/api/livetv/hidden',{kind:'ch',ids:shown().map(t=>+t.dataset.id),hidden});again()};
   $('#lc-all').onclick=()=>{if(shown().length)all(false)};
-  $('#lc-none').onclick=()=>{if(shown().length&&confirm(`${shown().length} kanalen uitzetten?`))all(true)};
-  const rs=$('#lc-restore');if(rs)rs.onclick=async()=>{if(!confirm('Alle eigen namen in deze lijst wissen en de originele namen terugzetten?'))return;await post('/api/livetv/restore',{cat:id});again()};
+  $('#lc-none').onclick=()=>{if(shown().length)sure(`${shown().length} kanalen uitzetten?`,'Ze verdwijnen uit de gids en de tv-app.','Uitzetten').then(ok=>ok&&all(true))};
+  const rs=$('#lc-restore');if(rs)rs.onclick=async()=>{if(!await sure('Originele namen terugzetten?','Alle eigen namen in deze lijst worden gewist.','Terugzetten'))return;await post('/api/livetv/restore',{cat:id});again()};
   body.querySelectorAll('#lc-t tr').forEach(t=>{
     const c=d.chans.find(x=>x.id===+t.dataset.id);
     t.querySelector('[data-on]').onclick=async e=>{const on=!e.target.classList.contains('on');await post('/api/livetv/hidden',{kind:'ch',id:c.id,hidden:!on});e.target.classList.toggle('on',on);t.style.opacity=on?'':'.45'};
@@ -133,13 +136,14 @@ async function cats(){
     Object.entries(groups).map(([g,cs])=>{const vis=cs.filter(c=>!c.hidden).length,tot=cs.reduce((x,c)=>x+c.n,0);
       return `<details data-lg="${esc(g)}" ${open.has(g)?'open':''}><summary style="display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer;border-bottom:1px solid var(--line)">
         <b style="min-width:70px">${esc(g)}</b><span class="mut" style="flex:1">${plural(cs.length,'categorie','categorieën')} · ${plural(tot,'kanaal','kanalen')} · ${vis} zichtbaar</span>
-        <button class="sw ${!vis?'':vis<cs.length?'part':'on'}" role="switch" aria-checked="${!vis?'false':vis<cs.length?'mixed':'true'}" aria-label="Hele groep ${esc(g)}" data-lgrp="${esc(cs.map(c=>c.id).join(','))}" data-off="${esc(cs.filter(c=>c.hidden).map(c=>c.id).join(','))}" title="${vis&&vis<cs.length?'deels aan: tik verbergt de hele groep':'hele groep aan/uit'}"></button></summary>
+        <button class="sw ${!vis?'':vis<cs.length?'part':'on'}" role="switch" aria-checked="${!vis?'false':vis<cs.length?'mixed':'true'}" aria-label="Hele groep ${esc(g)}" data-lgrp="${esc(cs.map(c=>c.id).join(','))}" data-off="${esc(cs.filter(c=>c.hidden).map(c=>c.id).join(','))}" title="${vis&&vis<cs.length?'deels aan: tik zet de hele groep aan':'hele groep aan/uit'}"></button></summary>
         <table>${cs.map(c=>`<tr><td><a href="#" data-lopen="${c.id}"><b data-notr>${esc(c.name)}</b> ›</a>${c.name!==c.orig?`<div class="mut">Origineel: ${nm(c.orig)}</div>`:''}</td><td class="mut">${plural(c.n,'kanaal','kanalen')}${c.off?` · ${c.off} uit`:''}</td><td style="width:50px"><button class="sw ${c.hidden?'':'on'}" data-lcat="${c.id}"></button></td></tr>`).join('')}</table></details>`}).join('')+'</div>';
   body.querySelectorAll('[data-lopen]').forEach(a=>a.onclick=e=>{e.preventDefault();openList(+a.dataset.lopen)});
-  const ra=$('#lt-restore');if(ra)ra.onclick=async()=>{if(!confirm('Alle eigen namen van lijsten en kanalen wissen?'))return;await post('/api/livetv/restore',{});cats()};
+  const ra=$('#lt-restore');if(ra)ra.onclick=async()=>{if(!await sure('Originele namen terugzetten?','Alle eigen namen van lijsten en kanalen worden gewist.','Terugzetten'))return;await post('/api/livetv/restore',{});cats()};
   body.querySelectorAll('details[data-lg]').forEach(x=>x.ontoggle=()=>{x.open?open.add(x.dataset.lg):open.delete(x.dataset.lg)});
   body.querySelectorAll('[data-lgrp]').forEach(b=>b.onclick=async e=>{e.preventDefault();
-    const num=v=>v?v.split(',').map(Number):[],ids=num(b.dataset.lgrp),off=num(b.dataset.off),hide=b.getAttribute('aria-checked')!=='false';
+    const num=v=>v?v.split(',').map(Number):[],ids=num(b.dataset.lgrp),off=num(b.dataset.off),hide=b.getAttribute('aria-checked')==='true';
+    if(hide&&ids.length-off.length>5&&!await sure((ids.length-off.length)+' lijsten verbergen?','De kanalen verdwijnen uit de gids en van de tv. Je kunt dit ongedaan maken.','Verbergen'))return;
     const set=async(l,hidden)=>{if(l.length)await post('/api/livetv/hidden',{kind:'cat',ids:l,hidden})};
     await set(ids,hide);cats();
     toast(hide?'Hele groep verborgen, ook op de tv.':'Hele groep weer zichtbaar.',async()=>{
@@ -178,7 +182,7 @@ EXT.settings.push(async()=>{
    De tv-app krijgt de kanalen via dezelfde playlist; afspelen gaat rechtstreeks naar de provider (doorverwijzing, geen doorgifte).</p>
    <p class="mut">Gids-URL voor dit profiel (de tv-app vindt hem meestal zelf): <code>${esc(xml)}</code></p></div>
   ${d.providers.length?d.providers.map(provRow).join(''):'<div class="card" data-sec="aanbod" data-ord="6"><p class="mut">Nog geen abonnementen.</p></div>'}
-  <div class="card" data-sec="aanbod" data-ord="7"><h3>Filmavond-zender <span class="lbl">experimenteel</span> <span class="mut" style="font-weight:400">· profiel ${esc(d.profile.name)}</span></h3>
+  <div class="card" data-sec="aanbod" data-ord="7" data-adv><h3>Filmavond-zender <span class="lbl">experimenteel</span> <span class="mut" style="font-weight:400">· profiel ${esc(d.profile.name)}</span></h3>
    <p class="mut" style="margin-top:0">Een eigen live-kanaal dat op de gekozen avonden films uit <b>★ Mijn lijst</b> (${d.fa_films} films) plant. De gids toont het programma.
    Zet je de zender aan, dan start de film die nu zou lopen, altijd vanaf het begin. Buiten de filmtijden start de eerstvolgende film.</p>
    <div class="bar"><label class="mut"><input type="checkbox" id="lfa-on" ${fa.on?'checked':''}> aan</label>
@@ -186,7 +190,7 @@ EXT.settings.push(async()=>{
    <label class="mut">om <input id="lfa-time" type="time" value="${esc(fa.time)}" style="width:110px"></label>
    <label class="mut">films per avond <select id="lfa-per">${[1,2,3].map(n=>`<option ${fa.per===n?'selected':''}>${n}</option>`).join('')}</select></label>
    <button id="lfa-save">Opslaan</button></div></div>
-  <div class="card" data-sec="aanbod" data-ord="8"><div class="bar"><h3 style="margin:0;flex:1">Gezondheidscontrole</h3>${sw('lh-on',d.health_all,'Gezondheidscontrole')}</div>
+  <div class="card" data-sec="aanbod" data-ord="8" data-adv><div class="bar"><h3 style="margin:0;flex:1">Gezondheidscontrole</h3>${sw('lh-on',d.health_all,'Gezondheidscontrole')}</div>
    ${d.health_all?`<p class="mut" style="margin-top:0">Alleen 's nachts (03:00–06:00), alleen voor favoriete kanalen van abonnementen waar hij aanstaat, en nooit als er iemand kijkt.
    Per kanaal een korte HEAD-aanvraag (max. 2 s) die direct wordt gesloten. Na twee mislukte nachten heet een kanaal 'mogelijk dood'.</p>
    <div class="bar"><label class="mut">max. tests per nacht <input id="lh-max" type="number" min="0" max="200" value="${d.health_max}" style="width:90px"></label>
@@ -197,7 +201,7 @@ EXT.settings.push(async()=>{
 EXT.bind.push(()=>{
   if(!LS||!$('#lm-on'))return;
   const re=()=>vSet();
-  $('#lm-on').onclick=async()=>{await post('/api/livetv/global',{master:!LS.master});re()};
+  $('#lm-on').onclick=async()=>{if(LS.master&&!await sure('Live-tv uitzetten?','Alle kanalen en de gids verdwijnen van de tv.','Uitzetten'))return;await post('/api/livetv/global',{master:!LS.master});re()};
   if(!LS.master)return;
   $('#lh-on').onclick=async()=>{await post('/api/livetv/global',{health_all:!LS.health_all});re()};
   document.querySelectorAll('[data-lon]').forEach(b=>b.onclick=async()=>{await post('/api/livetv/provider/'+b.dataset.lon,{on:!b.classList.contains('on')});re()});
@@ -205,8 +209,8 @@ EXT.bind.push(()=>{
   document.querySelectorAll('[data-lsave]').forEach(b=>b.onclick=async()=>{const r=await post('/api/livetv/provider/'+b.dataset.lsave,{epg_url:document.querySelector(`[data-lurl="${b.dataset.lsave}"]`).value});
     if(r.ok===false)toast(r.error);else{b.textContent='Opgeslagen';setTimeout(()=>b.textContent='URL opslaan',1500)}});
   document.querySelectorAll('[data-lref]').forEach(b=>b.onclick=async()=>{
-    if(!confirm('Kanaallijst en gids nu ophalen? Dat gebeurt alleen als er een lijn vrij is (kost geen kijklijn, wel een paar aanvragen).'))return;
-    const r=await post('/api/livetv/refresh',{id:+b.dataset.lref});b.textContent=r.ok?'Gestart… (even geduld)':(r.error||'Mislukt');if(r.ok)setTimeout(re,8000)});
+    if(!await sure('Kanaallijst en gids nu ophalen?','Gebeurt alleen als er een lijn vrij is. Kost geen kijklijn, wel een paar aanvragen.','Ophalen',false))return;
+    const r=await post('/api/livetv/refresh',{id:+b.dataset.lref});b.textContent=r.ok?'Gestart… (even geduld)':(r.error||'Niet gestart: probeer het later');if(r.ok)setTimeout(re,8000)});
   $('#lfa-save').onclick=async()=>{const days=[...document.querySelectorAll('[data-lfad]')].filter(c=>c.checked).map(c=>+c.dataset.lfad);
     await post('/api/livetv/filmavond',{on:$('#lfa-on').checked,days,time:$('#lfa-time').value||'20:30',per:+$('#lfa-per').value});re()};
   if($('#lh-save'))$('#lh-save').onclick=async()=>{await post('/api/livetv/global',{health_max:+$('#lh-max').value,health_single:$('#lh-single').checked});re()};

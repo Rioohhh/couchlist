@@ -1,6 +1,6 @@
 {
   "name": "Couchlist",
-  "short_name": "Tracker",
+  "short_name": "Couchlist",
   "description": "Bladeren, markeren en playlists beheren voor je IPTV-aanbod.",
   "start_url": "/",
   "scope": "/",

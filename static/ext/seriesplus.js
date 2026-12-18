@@ -29,7 +29,7 @@ function trailerUrl(v){
 
 EXT.detail.push(d=>{
   let h='';
-  if(d.sp_badges&&d.sp_badges.length)h+=`<div>${badges(d.sp_badges)}</div>`;
+  if(d.sp_badges&&d.sp_badges.length&&!(d.sp&&d.sp.rows&&d.sp.rows.length))h+=`<div>${badges(d.sp_badges)}</div>`;
   const sp=d.sp;
   if(sp&&sp.kind==='series'&&sp.rows&&sp.rows.length){
     h+=`<div class="sp-box"><b>Seriecontrole</b> <span class="mut">${esc(statusText(sp.status))}${sp.next_air?' · volgende aflevering '+esc(longDate(sp.next_air)):''}</span><table>`+
@@ -52,16 +52,13 @@ window.renderFollowed=async(el,redo)=>{
   const rows=d.items||[];
   if(!rows.length){el.innerHTML='<p class="mut">Je volgt nog geen series. Zet een serie op Mijn lijst of Bezig.</p>';return}
   el.innerHTML=(d.tmdb?'':'<p class="mut">Zonder TMDB-sleutel is er geen seriecontrole.</p>')+
-   `<table class="stack" style="width:100%;border-collapse:collapse">`+rows.map(i=>`<tr class="sprow" data-id="${i.id}" style="cursor:pointer;border-bottom:1px solid var(--line)">
-    <td style="padding:8px 6px"><b data-kb tabindex="0" role="button">${esc(cleanName(i.name))}</b><div class="mut">${[i.year,i.provider&&S.nprov>1?i.provider:'',statusText(i.tmdb_status)].filter(Boolean).map(esc).join(' · ')}</div></td>
-    <td style="padding:8px 6px">${i.status==='bezig'?'Bezig':'Mijn lijst'}</td>
-    <td style="padding:8px 6px">${i.seen_eps} gezien</td>
-    <td style="padding:8px 6px">${i.sp_badges&&i.sp_badges.length?badges(i.sp_badges.slice(0,1)):i.upd?'<span class="spb info">nieuwe afl.</span>':''}${i.checked?'':'<span class="mut">nog niet gecontroleerd</span>'}</td>
-    <td style="padding:8px 6px;text-align:right"><button class="chip" data-unf="${i.id}" title="Niet meer volgen (de serie blijft gewoon in je aanbod)">✕ Niet meer volgen</button></td></tr>`).join('')+`</table>`;
+   rows.map(i=>`<div class="sprow" data-id="${i.id}" style="display:flex;gap:10px;align-items:center;cursor:pointer;border-bottom:1px solid var(--line);padding:8px 0">
+    <div style="flex:1;min-width:0"><b data-kb tabindex="0" role="button">${esc(titleOf(i))}</b><div class="mut">${[i.year,i.provider&&S.nprov>1?i.provider:'',statusText(i.tmdb_status),i.status==='bezig'?'Bezig':'Mijn lijst',i.seen_eps+' gezien',i.checked?'':'nog niet gecontroleerd'].filter(Boolean).map(esc).join(' · ')}</div>${i.sp_badges&&i.sp_badges.length?badges(i.sp_badges.slice(0,1)):i.upd?'<span class="spb info">nieuwe afl.</span>':''}</div>
+    <button class="chip" data-unf="${i.id}" title="Niet meer volgen (de serie blijft gewoon in je aanbod)">Niet meer volgen</button></div>`).join('');
   el.querySelectorAll('.sprow').forEach(r=>r.onclick=()=>openItem(r.dataset.id));
   el.querySelectorAll('[data-unf]').forEach(b=>b.onclick=async e=>{e.stopPropagation();
     const it=rows.find(x=>String(x.id)===b.dataset.unf);if(!it)return;
-    const mark=status=>post('/api/state',{kind:it.kind||'series',ext_id:it.ext_id,status});
-    await mark(null);redo();toast(cleanName(it.name)+' niet meer gevolgd.',async()=>{await mark(it.status);redo()})});
+    const mark=body=>post('/api/state',{kind:it.kind||'series',ext_id:it.ext_id,...body});
+    const r=await mark({status:null});redo();toast(titleOf(it)+' niet meer gevolgd.',async()=>{await mark({set:r.prev});redo()})});
 };
 })();

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1218">
 <link rel="manifest" href="/manifest.webmanifest">
-<script src="/static/i18n.js"></script>
 <script src="/static/setup.js"></script>
+<script src="/static/i18n.js"></script>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
 <title>Couchlist</title>
@@ -30,7 +30,7 @@ main{padding:16px;max-width:1500px;margin:0 auto}
 .t{margin-top:6px;font-weight:600;font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .s{color:var(--mut);font-size:12px}
 .badge{position:absolute;top:6px;left:6px;z-index:2;display:flex;gap:4px;flex-wrap:wrap}
-.b{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--acc);color:#04111f}
+.b{font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--acc);color:#04111f}
 .b.upd{background:var(--warn)}.b.gone{background:#c23a3a;color:#fff}
 .st{position:absolute;top:6px;right:6px;z-index:2;font-size:18px;text-shadow:0 0 4px #000}
 .dim .poster{opacity:.4}
@@ -67,7 +67,7 @@ span.chip,summary.chip{display:inline-block;border:1px solid var(--line);border-
 .lg-t i{font-style:normal;transition:transform .15s}.lg-t[aria-expanded=false] i{transform:rotate(-90deg)}
 .seas summary{cursor:pointer;padding:9px 0;border-bottom:1px solid var(--line)}.seas summary b{margin-right:8px}
 .vwd>summary,.pld>summary{list-style:none;cursor:pointer;display:inline-block}.vwd>summary::-webkit-details-marker,.pld>summary::-webkit-details-marker{display:none}
-.vwd[open]{flex-basis:100%}.flt{display:contents}.bar.flt{display:flex}
+.vwd[open]{flex-basis:100%}.vwsel{margin:6px 0}.vwsel>summary{list-style:none;cursor:pointer;display:inline-block;max-width:100%}.vwsel>summary::-webkit-details-marker{display:none}.vwpanel{margin-top:6px;border:1px solid var(--line,#2a3342);border-radius:10px;padding:4px 10px;max-width:360px}.vwrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}.flt{display:contents}.bar.flt{display:flex}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 ::selection{background:var(--acc);color:#04111f}
 .acts{position:sticky;top:0;z-index:4;flex:0 0 calc(100% + 36px);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-18px -18px 0;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
@@ -78,6 +78,7 @@ span.chip,summary.chip{display:inline-block;border:1px solid var(--line);border-
 .pv{border-left:3px solid var(--acc)}.pv.off{opacity:.6;border-left-color:var(--line)}
 .fld{display:flex;flex-direction:column;gap:3px;margin:10px 0;flex:1 1 100%}.fld input{width:100%}
 .lbl{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+@media(max-width:700px){.det summary,.fold summary,.hsheet summary,#main details>summary{min-height:44px;display:flex;align-items:center;gap:8px}#main b[data-open],#main b[data-kb],a[data-vwopen],a[data-lopen],a[data-gi]{display:inline-block;padding:11px 0}#close,[data-lfav],[data-lhide],[data-mv],[data-ren],[data-orig]{min-width:44px}.vwm>input{flex:1 1 140px}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.sheet .poster{width:120px}}
 .hq{width:20px;height:20px;border-radius:50%;padding:0;margin-left:8px;font-size:12px;line-height:18px;text-align:center;color:var(--mut);background:none;vertical-align:middle;cursor:pointer}
 .hq:hover{color:var(--acc);border-color:var(--acc)}
@@ -109,7 +110,7 @@ body.sb-open:not(.sb-pin) #side{width:236px;box-shadow:8px 0 28px #0009}
 .sb-prof select{flex:1;min-width:0;padding:5px 8px}
 .sb-sync{display:flex;align-items:center;gap:10px;padding:5px 9px 0}
 #side #sb-help{margin-left:auto;border-radius:50%}#side #sb-help.on{background:var(--acc);border-color:var(--acc);color:#04111f}
-#side #refresh,#side #sb-help{flex:none;width:22px;height:22px;min-height:0;padding:0;border-radius:6px;font-size:13px;line-height:1}
+#side #refresh,#side #sb-help{flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:6px;font-size:13px;line-height:1}
 #sync{font-size:12px;line-height:1.3;min-width:0}
 @media(min-width:701px){
  body:not(.sb-pin):not(.sb-open) .sb-l,body:not(.sb-pin):not(.sb-open) .sb-h{display:none!important}
@@ -136,7 +137,7 @@ body.sb-open:not(.sb-pin) #side{width:236px;box-shadow:8px 0 28px #0009}
  main{padding:calc(12px + env(safe-area-inset-top)) 10px 12px}
  .bar{gap:6px}.bar input,.bar select{max-width:100%}
  #tabbar{--tb:calc(58px + env(safe-area-inset-bottom));display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0f1218f5;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
- #tabbar button{flex:1;border:0;border-radius:0;background:none;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
+ #tabbar button{flex:1;border:0;border-radius:0;background:none;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut)}
  #tabbar button span{font-size:20px;line-height:1}
  #tabbar button.on{color:var(--acc);font-weight:700}
  /* Gids: kanaal boven, programma over de volle breedte eronder */
@@ -151,7 +152,7 @@ body.sb-open:not(.sb-pin) #side{width:236px;box-shadow:8px 0 28px #0009}
  .card table.stack,table.stack,table.stack tbody{display:block;overflow:visible;width:100%}table.stack tr{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}table.stack td{border:0;padding:0;max-width:100%;overflow-wrap:anywhere;text-align:left!important}
  input[type=checkbox]{min-height:0;width:20px;height:20px}button.sw::before,button.hq::before{content:"";position:absolute;inset:-10px -6px}button.hq{position:relative}.cn{order:5;flex-basis:100%}.bar label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:40px}
  .modal{padding:0}.sheet{border-radius:0;min-height:100vh}
- .acts{position:fixed;left:0;right:0;top:auto;bottom:0;border-radius:0;margin:0!important;border-bottom:0;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}.sheet{padding-bottom:84px}.acts button{min-height:44px}.acts{flex-wrap:nowrap;gap:4px;padding-left:10px;padding-right:10px;margin-left:-18px}.acts{min-width:0}.acts button{padding:7px 9px;font-size:14px;white-space:nowrap}.acts i{display:none}
+ .acts{position:fixed;left:0;right:0;top:auto;bottom:0;border-radius:0;margin:0!important;border-bottom:0;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}.sheet{padding-bottom:84px}.acts button{min-height:44px}.acts{flex-wrap:nowrap;gap:4px;padding-left:10px;padding-right:10px;margin-left:-18px}.acts{min-width:0}.acts button{padding:7px 9px;font-size:14px;white-space:nowrap}.acts i{display:none}.acts #close{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;width:44px;height:44px;padding:0;background:var(--card);z-index:5}.acts>button,.acts>.lm{flex:1 1 auto}.acts .lm>summary{justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;padding:7px 9px;font-size:14px}
  .vwr{flex-wrap:nowrap!important;gap:4px!important}.vwr>span{min-width:56px!important;flex:1;overflow:hidden;text-overflow:ellipsis}.vwr .chip{padding:6px 7px;font-size:13px;white-space:nowrap}
  .sheet .poster{width:110px}
  button.sw{height:24px}
@@ -159,14 +160,19 @@ body.sb-open:not(.sb-pin) #side{width:236px;box-shadow:8px 0 28px #0009}
 }
 .spane[hidden]{display:none}.spane .card{overflow-x:auto}#stabs{margin-bottom:14px}
 .spane .foldbody{max-height:none;overflow:visible}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}.chip:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.lg[hidden],.card[hidden],#tvlist[hidden]{display:none!important}
+body:has(#selbar) #main{padding-bottom:calc(var(--selh,64px) + 24px)}
+body:has(#selbar) #toast{bottom:calc(var(--tb,0px) + var(--selh,64px) + 14px)!important}
 /* soorten knoppen: gevaar rood, cijfers zonder knopvorm */
 button.danger{border-color:var(--bad);color:#ff8b8b}button.danger:hover{background:#ef5b5b22}
 .card span.chip{border-color:transparent;background:#ffffff0a}
 .card h3{font-size:17px}
 .ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
 .stic{display:inline-flex;padding:3px;border-radius:50%;background:#000b;color:#fff}
-#tvlist{margin:6px 16px 0;padding:3px 10px;font-size:13px;color:var(--mut)}
-@media(max-width:700px){#tvlist{margin:6px 10px 0}#main .bar>.xw{flex:1 1 100%}button,select,input,.chip,summary.chip{min-height:44px}button.sw{min-height:24px}button.hq{min-height:22px}#side button.sb-i{min-height:44px}#side #refresh,#side #sb-help{width:44px;height:44px}}
+#head{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}#tvlist{margin:14px 16px 0 auto;padding:3px 10px;font-size:13px;color:var(--mut)}
+@media(max-width:700px){#head{justify-content:space-between;flex-wrap:nowrap;padding-top:env(safe-area-inset-top)}#head #ptitle{padding:12px 10px 0;font-size:21px;min-width:0}#tvlist{margin:12px 10px 0;white-space:nowrap}
+#subtabs,#stabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#subtabs>*,#stabs>*{flex:none;white-space:nowrap}#main .bar>.xw{flex:1 1 100%}#subtabs.ovf,#stabs.ovf{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}a.chip,a.lbl{display:inline-flex;align-items:center;min-height:44px}label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:6px;min-height:44px}summary{min-height:44px}button,select,input,.chip,summary.chip{min-height:44px}button.sw{min-height:24px}button.hq{min-height:22px}#side button.sb-i{min-height:44px}#side #refresh,#side #sb-help{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -179,7 +185,7 @@ button.danger{border-color:var(--bad);color:#ff8b8b}button.danger:hover{backgrou
     <div class="sb-sync"><button id="refresh" title="Nu ophalen" aria-label="Nu ophalen">⟳</button><span class="sb-l mut" id="sync"></span><button id="sb-help" data-v="help" title="Help" aria-label="Help">?</button></div></div>
 </aside>
 <div id="sb-back"></div>
-<div id="shell"><h1 id="ptitle"></h1><button id="tvlist" title="Markeringen en lijsten gelden voor dit profiel. Tik om te wisselen."></button><nav id="subtabs" aria-label="Verder kijken"></nav><main id="main" tabindex="-1"></main></div>
+<div id="shell"><div id="head"><h1 id="ptitle"></h1><select id="tvlist" title="Markeringen en lijsten gelden voor dit profiel." aria-label="Profiel" data-notr hidden></select></div><nav id="subtabs" aria-label="Verder kijken"></nav><main id="main" tabindex="-1"><p class="mut">laden…</p></main></div>
 <nav id="tabbar"></nav>
 <div id="modal"></div>
 <script>
@@ -208,7 +214,16 @@ function showLogin(){
 }
 async function refreshAuth(){try{S.auth=await fetch('/api/auth').then(r=>r.json())}catch(e){S.auth={}}renderHead&&S.meta&&renderHead()}
 const post=(u,d)=>api(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)}).then(r=>{
-  if(r&&r.ok!==false&&!r.error&&(S.view==='set'||S.view==='kijkers')&&!/test|refresh|login|select|preview|disconnect/.test(u))toast('Opgeslagen');return r});
+  if(r&&r.ok!==false&&!r.error&&(S.view==='set'||S.view==='kijkers')&&!/test|refresh|login|select|preview|disconnect|check|connect|pin\//.test(u))toast('Opgeslagen');return r});
+const del=u=>api(u,{method:'DELETE'}).then(r=>{if(r&&r.ok===false)toast(r.error||'Verwijderen is niet gelukt.');return r});
+// Focus bewaren als een scherm opnieuw wordt opgebouwd.
+const focusKey=(el=document.activeElement)=>{if(!el||el===document.body)return '';if(el.id)return '#'+CSS.escape(el.id);
+  const a=[...el.attributes].filter(x=>x.name.startsWith('data-')&&!['data-xc','data-off','data-ids','data-h','data-w','data-vd'].includes(x.name)).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');return a?el.tagName.toLowerCase()+a:''};
+const refocus=k=>{if(k)($(k)||$('#main')).focus({preventScroll:true})};
+// Actief tabblad in beeld schuiven op een smal scherm.
+function showTab(nav){if(!nav)return;const on=nav.querySelector('.on');
+  if(on){const a=nav.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.left<a.left||b.right>a.right-40)nav.scrollLeft+=b.left-a.left-(a.width-b.width)/2}
+  const upd=()=>nav.classList.toggle('ovf',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-4);nav.onscroll=upd;upd()}
 const plural=(n,een,meer)=>(+n||0).toLocaleString(LOC)+' '+(+n===1?een:meer);
 const STATUS={'Returning Series':'Loopt nog','Ended':'Afgelopen','Canceled':'Gestopt','Cancelled':'Gestopt','In Production':'In productie','Planned':'Gepland','Pilot':'Proefaflevering','Released':'Uitgebracht','Active':'Actief','Expired':'Verlopen','Banned':'Geblokkeerd','Disabled':'Uitgeschakeld'};
 const statusText=s=>STATUS[s]||s||'';
@@ -216,9 +231,11 @@ const errText=s=>/verdacht antwoord/.test(s)?'De lijst van de provider leek onvo
   :/onverwacht antwoord/.test(s)?'De provider gaf een onbruikbaar antwoord. Bij de volgende ronde proberen we het opnieuw.'
   :String(s||'').replace(/^\w*(Error|Exception):\s*/,'');
 // Eigen invoervenster in plaats van prompt(). Geeft null terug bij annuleren.
-function ask(title,{value='',options,ok='Opslaan'}={}){return new Promise(res=>{
+const goSet=(tab,label)=>`<button class="chip" data-go="set" data-stab="${tab}">Instellingen → ${label}</button>`;
+function ask(title,{value='',options,ok='Opslaan',secret}={}){return new Promise(res=>{
   const d=document.createElement('dialog');d.className='ask';
-  d.innerHTML=`<form method="dialog"><label>${esc(title)}${options?`<select>${options.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>`:`<input maxlength="60" value="${esc(value)}">`}</label>
+  d.setAttribute('aria-label',title);
+  d.innerHTML=`<form method="dialog"><label>${esc(title)}${options?`<select>${options.map(([v,n])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input ${secret?'type="password" inputmode="numeric" autocomplete="off" maxlength="12"':'maxlength="60"'} value="${esc(value)}">`}</label>
     <div class="row"><button value="ok">${esc(ok)}</button><button value="no">Annuleren</button></div></form>`;
   document.body.appendChild(d);const f=d.querySelector('input,select');
   const done=ok=>{const v=f.value.trim();d.close();d.remove();res(ok?v:null)};
@@ -226,9 +243,10 @@ function ask(title,{value='',options,ok='Opslaan'}={}){return new Promise(res=>{
   d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();if(f.select)f.select();
 })}
 // Bevestigen met een knop die zegt wat er gebeurt.
-function sure(title,text,ok='Verwijderen'){return new Promise(res=>{
-  const d=document.createElement('dialog');d.className='ask';
-  d.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</h3><p class="mut">${esc(text)}</p><div class="row"><button class="danger" value="ok">${esc(ok)}</button><button value="no" autofocus>Annuleren</button></div>`;
+let dlgN=0;
+function sure(title,text,ok='Verwijderen',danger=true){return new Promise(res=>{
+  const d=document.createElement('dialog');d.className='ask';const id='dlg'+(++dlgN);d.setAttribute('aria-labelledby',id);
+  d.innerHTML=`<h3 id="${id}" style="margin:0 0 6px">${esc(title)}</h3><p class="mut" style="white-space:pre-line">${esc(text)}</p><div class="row"><button class="${danger?'danger':''}" value="ok">${esc(ok)}</button>${ok==='Sluiten'?'':'<button value="no" autofocus>Annuleren</button>'}</div>`;
   document.body.appendChild(d);const done=v=>{d.close();d.remove();res(v)};
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>done(b.value==='ok'));d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();
 })}
@@ -242,7 +260,7 @@ const longDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00:00').toLoca
 // Titels zonder taalcode en (in afleveringen) zonder herhaalde serienaam.
 const epTitle=e=>cleanName(String(e.title||'').replace(/^.*?S\d+E\d+\s*[-–]?\s*/i,''))||'Aflevering '+e.num;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy)});
-const S={view:'nieuw',meta:null,fs:{},f:{kind:'all',days:+(localStorage.getItem('days')??7),q:'',cat:'',year:'',genre:'',status:'',order:'new',hide_seen:false,lang:JSON.parse(localStorage.getItem('lang')||'[]')},items:[],total:0};
+const S={view:'nieuw',meta:null,fs:{},f:{kind:'all',days:+(localStorage.getItem('days')??7),q:'',cat:'',year:'',genre:'',status:'',order:'new',hide_seen:localStorage.getItem('hs')==='1',lang:JSON.parse(localStorage.getItem('lang')||'[]')},items:[],total:0};
 const VIEWS=[['nieuw','Aanbod'],['vod','Films'],['series','Series'],['watch','Zoeklijst'],['cats','Categorieën'],['set','Instellingen']];
 // Uitbreidingen (static/ext/*.js) registreren zich hier: EXT.views.push({id,label,render}), EXT.settings.push(async()=>html),
 // EXT.detail.push(item=>html), EXT.bind.push(()=>{}) na het tekenen van Instellingen.
@@ -258,9 +276,9 @@ async function loadMeta(){S.meta=await api('/api/meta');if(!S.auth)S.auth={};try
 // Pagina's die hier niet in staan (nieuwe uitbreidingen) komen onder Beheer.
 const NAV=[
   ['ontdekken','Ontdekken','nieuw',['nieuw','vod','series','aanbevolen']],
-  ['mijn','Mijn kijken','verder',['verder','agenda','playlists','watch']],
+  ['mijn','Mijn kijken','verder',['verder','agenda','playlists','watch','overzicht','genegeerd']],
   ['live','Gids','gids',['gids']],
-  ['beheer','Beheer','set',['set','cats','kijkers','genegeerd','overzicht']]];
+  ['beheer','Beheer','set',['set','cats','kijkers']]];
 const HIDDEN=['help','ontdek','statistieken'];
 const ICONS={nieuw:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/><path d="M19 17v4M17 19h4"/></svg>',aanbevolen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>',vod:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>',series:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg>',gids:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12M8 9a5 5 0 0 0 0 6M16 9a5 5 0 0 1 0 6"/><circle cx="12" cy="12" r="1.5"/></svg>',verder:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>',volgen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',agenda:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',playlists:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h9M4 18h9M18 11v7"/><circle cx="16" cy="18" r="2"/></svg>',watch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6"/></svg>',overzicht:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg>',cats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',kijkers:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3 6"/></svg>',genegeerd:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>',help:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>'};
 let sbHtml='';const lastIn={};
@@ -273,7 +291,8 @@ const sectionOf=v=>sections().find(s=>s.pages.includes(v));
 const target=s=>s.pages.includes(lastIn[s.id])?lastIn[s.id]:s.pages[0];
 function renderSide(){
   const cur=sectionOf(S.view);if(cur)lastIn[cur.id]=S.view;
-  const html=sections().map(s=>`<button class="sb-i ${cur&&cur.id===s.id?'on':''}" data-v="${target(s)}" title="${esc(s.label)}" ${cur&&cur.id===s.id?'aria-current="page"':''}><span class="sb-ic">${ICONS[s.icon]}</span><span class="sb-l">${esc(s.label)}</span></button>`).join('');
+  const av=Object.fromEntries(allViews());
+  const html=phone.matches?sections().map(s=>`<div class="mut" style="padding:10px 12px 2px;font-size:12px">${esc(s.label)}</div>`+s.pages.map(k=>`<button class="sb-i ${S.view===k?'on':''}" data-v="${k}" ${S.view===k?'aria-current="page"':''}><span class="sb-ic">${ICONS[k]||ICONS[s.icon]}</span><span class="sb-l">${esc(PAGE[k]||av[k])}</span></button>`).join('')).join(''):sections().map(s=>`<button class="sb-i ${cur&&cur.id===s.id?'on':''}" data-v="${target(s)}" title="${esc(s.label)}" ${cur&&cur.id===s.id?'aria-current="page"':''}><span class="sb-ic">${ICONS[s.icon]}</span><span class="sb-l">${esc(s.label)}</span></button>`).join('');
   $('#sb-help').classList.toggle('on',S.view==='help');
   if(html===sbHtml)return;
   sbHtml=html;$('#sb-main').innerHTML=html;
@@ -285,10 +304,9 @@ function renderHead(){
   renderSide();
   const cur=sectionOf(S.view);
   $('#ptitle').textContent=S.view==='help'?'Help':cur?cur.label:av[S.view]||'';
-  const chips=cur&&cur.pages.length>1?cur.pages.map(k=>`<button class="chip ${S.view===k?'on':''}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${esc(PAGE[k]||av[k])}</button>`):[];
-  if(cur&&cur.id==='beheer'&&S.pin&&(!S.pin.set||S.pin.open))chips.push(`<button class="chip" id="pin-set">${S.pin.set?'Pincode wijzigen':'Pincode instellen'}</button>`,...(S.pin.set?['<button class="chip" id="pin-lock">Vergrendelen</button>']:[]));
-  $('#subtabs').innerHTML=chips.join('');
-  $('#tvlist').textContent='Tv-lijst: '+m.profile.name;$('#tvlist').hidden=S.view==='set'||S.view==='help';
+  const chips=cur&&cur.pages.length>1?cur.pages.filter(k=>!['overzicht','genegeerd'].includes(k)||k===S.view||S.moretabs).map(k=>`<button class="chip ${S.view===k?'on':''}" data-v="${k}" ${S.view===k?'aria-current="page"':''}>${esc(PAGE[k]||av[k])}</button>`):[];
+  $('#subtabs').innerHTML=chips.join('')+(cur&&cur.id==='mijn'&&!S.moretabs?'<button class="chip" data-moretabs title="Mijn kijkgedrag en Genegeerd">Meer…</button>':'');showTab($('#subtabs'));
+  fillProf($('#tvlist'),m);$('#tvlist').hidden=S.view==='set'||S.view==='help';
   document.title=(S.view==='help'?'Help · ':av[S.view]?av[S.view]+' · ':'')+'Couchlist';
   $('#tabbar').innerHTML=sections().map(s=>`<button class="${cur&&cur.id===s.id?'on':''}" data-v="${target(s)}"><span>${ICONS[s.icon]}</span>${s.label}</button>`).join('')+`<button data-more="1"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Meer</button>`;
   const locked=S.auth&&S.auth.required;
@@ -305,10 +323,12 @@ function setPin(on,save){
   if(save)localStorage.setItem('nav_pin',on?'1':'0');
 }
 const wantPin=()=>{const v=localStorage.getItem('nav_pin');return v?v==='1':innerWidth>=1100};
-const openSide=on=>{const was=document.body.classList.contains('sb-open');document.body.classList.toggle('sb-open',on);$('#burger').setAttribute('aria-expanded',on);
+const openSide=(on,nav)=>{const was=document.body.classList.contains('sb-open');document.body.classList.toggle('sb-open',on);$('#burger').setAttribute('aria-expanded',on);
   if(!phone.matches)return;
-  $('#shell').inert=on;$('#tabbar').inert=on;
-  if(on&&!was)setTimeout(()=>$('#side button.sb-i')?.focus(),60)};
+  if(on&&!was){sideBack=document.activeElement;history.pushState({...history.state,side:1},'',location.hash);setTimeout(()=>$('#side button.sb-i')?.focus(),60)}
+  if(!on&&was&&$('#side').contains(document.activeElement))(sideBack&&sideBack.isConnected?sideBack:$('#main')).focus({preventScroll:true});
+  if(!on&&was&&!nav&&history.state?.side)history.back()};
+let sideBack=null;
 // Met het toetsenbord in de smalle balk komen klapt hem uit, net als aanwijzen.
 $('#side').addEventListener('focusin',e=>{if(!phone.matches&&e.target.matches(':focus-visible'))openSide(true)});
 $('#side').addEventListener('focusout',e=>{if(!phone.matches&&!$('#side').contains(e.relatedTarget))openSide(false)});
@@ -320,32 +340,39 @@ $('#burger').onclick=()=>openSide(!document.body.classList.contains('sb-open'));
 $('#sb-back').onclick=()=>openSide(false);
 // In de smalle balk eerst het menu openen; daarna kun je het profiel kiezen.
 $('#sb-prof').addEventListener('click',e=>{if(!phone.matches&&!document.body.matches('.sb-pin,.sb-open')){e.preventDefault();openSide(true)}});
-phone.addEventListener('change',()=>{openSide(false);setPin(wantPin())});
+phone.addEventListener('change',()=>{openSide(false);setPin(wantPin());if(S.meta)renderHead()});
 setPin(wantPin());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openSide(false)});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-more]')){openSide(true);return}
+  if(e.target.closest('[data-moretabs]')){S.moretabs=true;renderHead();$('#subtabs [data-v="overzicht"]')?.focus();return}
   if(e.target.id==='pin-set'){changePin();return}
   if(e.target.id==='pin-lock'){post('/api/pin/lock',{}).then(go);return}
   const v=e.target.closest('[data-v]');
   if(v&&v.closest('#side')&&matchMedia('(hover:none)').matches&&!phone.matches&&!document.body.matches('.sb-pin,.sb-open')){openSide(true);return}
-  if(v){openSide(false);if(v.dataset.v==='help'&&S.view!=='help')S.helpFrom=S.view;S.view=v.dataset.v;S.items=[];if(location.hash!=='#'+S.view)history.pushState({v:S.view},'','#'+S.view);go();window.scrollTo(0,0);return}
-  if(e.target.id==='tvlist'){openSide(true);setTimeout(()=>$('#prof').focus(),80);return}
+  if(v){openSide(false,true);if(v.dataset.v==='help'&&S.view!=='help')S.helpFrom=S.view;S.view=v.dataset.v;S.items=[];if(history.state?.side)history.replaceState({v:S.view},'','#'+S.view);else if(location.hash!=='#'+S.view)history.pushState({v:S.view},'','#'+S.view);go();window.scrollTo(0,0);return}
   if(!e.target.closest('#side,#burger'))openSide(false);
 });
-$('#prof').onchange=async e=>{e.target.blur();openSide(false);await post('/api/select',{slug:e.target.value});await loadMeta();go()};
+const useProfile=async slug=>{await post('/api/select',{slug});await loadMeta();go()};
+$('#prof').onchange=e=>{e.target.blur();openSide(false);useProfile(e.target.value)};
+function fillProf(sel,m){sel.innerHTML=m.profiles.map(p=>`<option value="${esc(p.slug)}" ${p.slug===m.profile.slug?'selected':''}>Profiel: ${esc(p.name)}</option>`).join('');sel.disabled=!!(S.auth&&S.auth.required)}
+$('#tvlist').onchange=e=>{e.target.blur();useProfile(e.target.value)};
+async function switchProfile(){if(S.auth&&S.auth.required)return;
+  const slug=await ask('Profiel',{value:S.meta.profile.slug,options:S.meta.profiles.map(p=>[p.slug,p.name]),ok:'Wisselen'});if(slug&&slug!==S.meta.profile.slug)useProfile(slug)}
 $('#refresh').onclick=async()=>{await post('/api/refresh',{});$('#sync').textContent='bezig met ophalen…';setTimeout(async()=>{await loadMeta();go()},6000)};
 
+let navN=0;
 async function go(){
+  const my=++navN;
   // Zoekterm, categorie, jaar, status en sortering horen bij de pagina, niet bij de hele app.
-  if(S.fview!==S.view){const K=['q','cat','year','genre','status','order'];
+  if(S.fview!==S.view){const K=['q','cat','year','status','order'];
     if(S.fview)S.fs[S.fview]=Object.fromEntries(K.map(k=>[k,S.f[k]]));
-    Object.assign(S.f,{q:'',cat:'',year:'',genre:'',status:'',order:'new'},S.fs[S.view]);S.fview=S.view}
+    Object.assign(S.f,{q:'',cat:'',year:'',genre:'',status:'',order:localStorage.getItem('ord_'+S.view)||'new'},S.fs[S.view]);S.fview=S.view}
   renderHead();const x=EXT.views.find(v=>v.id===S.view);
-  if((sectionOf(S.view)||{}).id==='beheer'){S.pin=await api('/api/pin');renderHead();if(S.pin.set&&!S.pin.open)return pinScreen()}
+  if((sectionOf(S.view)||{}).id==='beheer'){S.pin=await api('/api/pin');if(my!==navN)return;renderHead();if(S.pin.set&&!S.pin.open)return pinScreen()}
   let box=$('#main');if(x){box=document.createElement('div');$('#main').replaceChildren(box)}
   try{await (x?x.render(box):({nieuw:vNieuw,vod:vBrowse,series:vBrowse,watch:vWatch,cats:vCats,set:vSet})[S.view]())}
-  catch(e){console.error(e);$('#main').innerHTML='<div class="card"><p>Laden mislukt. Controleer de verbinding.</p><button id="retry">Opnieuw proberen</button></div>';$('#retry').onclick=go}
+  catch(e){if(my!==navN)return;console.error(e);$('#main').innerHTML='<div class="card"><p>Laden mislukt. Controleer de verbinding.</p><button id="retry">Opnieuw proberen</button></div>';$('#retry').onclick=go}
 }
 // Beheer achter een pincode (optioneel). De server weigert beheeracties zolang er niet ontgrendeld is.
 function pinScreen(){
@@ -354,8 +381,10 @@ function pinScreen(){
   $('#pin').focus();
 }
 async function changePin(){
-  const v=await ask(S.pin.set?'Nieuwe pincode (4 tot 12 cijfers). Laat leeg om de pincode te verwijderen.':'Kies een pincode voor Beheer (4 tot 12 cijfers).',{value:''});
-  if(v===null||v===undefined||v===false||(!v&&!S.pin.set))return;
+  const v=await ask(S.pin.set?'Nieuwe pincode (4 tot 12 cijfers). Laat leeg om de pincode te verwijderen.':'Kies een pincode voor Beheer (4 tot 12 cijfers).',{secret:true});
+  if(v===null||(!v&&!S.pin.set))return;
+  if(v){const w=await ask('Herhaal de pincode.',{secret:true});if(w===null)return;
+    if(w!==v){toast('De pincodes zijn niet gelijk. Probeer het opnieuw.');return}}
   const r=await post('/api/pin/set',{pin:v});
   if(!r.ok){toast(r.error);return}
   toast(v?'Pincode opgeslagen.':'Pincode verwijderd.');go();
@@ -363,11 +392,12 @@ async function changePin(){
 const knownView=v=>allViews().some(x=>x[0]===v);
 addEventListener('popstate',async e=>{
   const st=e.state||{},v=st.v||location.hash.slice(1)||'nieuw';
+  if(document.body.classList.contains('sb-open'))openSide(false,true);
   if($('#ov')&&!st.item){$('#modal').innerHTML='';
     if($('#grid'))return refreshGrid();
-    const y=scrollY;await go();scrollTo(0,y);return}
+    const y=scrollY;await go();scrollTo(0,y);if(S.backKey)$(S.backKey)?.focus({preventScroll:true});return}
   if(v!==S.view&&knownView(v)){S.view=v;S.items=[];$('#modal').innerHTML='';await go();window.scrollTo(0,0)}
-  if(st.item&&!$('#ov'))openItem(st.item);
+  if(st.item&&st.item!=='form'&&!$('#ov'))openItem(st.item);
 });
 
 // Titel zonder taalcode, jaar en kwaliteit: die staan al eronder of als label.
@@ -375,33 +405,36 @@ const titleOf=i=>{let t=cleanName(i.name),o;do{o=t;t=t.replace(/\s*[-–|]\s*(4K
 function tile(i){
   const badges=(i.is_new&&!(S.view==='nieuw'&&S.f.days&&!S.f.q)?'<span class="b">NIEUW</span>':'')+(i.upd?'<span class="b upd">NIEUWE AFL.</span>':'')+(i.removed?'<span class="b gone">WEG</span>':'');
   const title=titleOf(i);
-  const said=[title,i.year,i.removed?'niet meer beschikbaar':'',i.upd?'nieuwe aflevering':i.is_new?'nieuw':'',{seen:'gezien',want:'op Mijn lijst',ignore:'genegeerd',bezig:'bezig'}[i.status]].filter(Boolean).join(', ');
+  const said=[title,i.year,i.quality,i.lang_tag,i.cat&&cleanCat(i.cat),i.removed?'niet meer beschikbaar':'',i.upd?'nieuwe aflevering':i.is_new?'nieuw':'',{seen:'gezien',want:'op Mijn lijst',ignore:'genegeerd',bezig:'bezig'}[i.status]].filter(Boolean).join(', ');
   return `<div class="tile ${i.status==='seen'?'dim':''}" data-id="${i.id}" tabindex="0" role="button" aria-label="${esc(said)}">
-    <div class="poster">${i.poster?`<img loading="lazy" src="/img/${i.id}" onerror="this.remove()">`:''}<span>${esc(cleanName(i.name))}</span></div>
+    <div class="poster">${i.poster?`<img loading="lazy" src="/img/${i.id}" alt="" onerror="this.remove()">`:''}<span>${esc(cleanName(i.name))}</span></div>
     <div class="badge">${badges}</div><div class="st">${ICON[i.status]?`<span class="stic" title="${STNAME[i.status]}">${ICON[i.status]}</span>`:''}</div>
-    <div class="t">${esc(title)}</div><div class="s">${[i.year,i.rating?'★ '+i.rating.toFixed(1):'',i.cat&&cleanCat(i.cat)].filter(Boolean).join(' · ')}</div></div>`;
+    <div class="t">${esc(title)}</div><div class="s">${[i.year,i.rating?'★ '+i.rating.toFixed(1):''].filter(Boolean).join(' · ')}</div></div>`;
 }
 document.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openItem(t.dataset.id)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tile,[data-kb]')){e.preventDefault();e.target.click()}});
 
+let fetchN=0;
 async function fetchItems(reset=true,keep=0){
-  const f=S.f,p=new URLSearchParams({kind:S.view==='nieuw'?f.kind:S.view,q:f.q,order:f.order,per:Math.max(60,keep),offset:reset?0:S.items.length});
+  const my=++fetchN,f=S.f,p=new URLSearchParams({kind:S.view==='nieuw'?f.kind:S.view,q:f.q,order:f.order,per:Math.max(60,keep),offset:reset?0:S.items.length});
   if(S.view==='nieuw'&&f.days&&!f.q)p.set('days',f.days);
   if(S.view!=='nieuw'){if(f.cat)p.set('cat',f.cat);if(f.year)p.set('year',f.year);if(f.status)p.set('status',f.status)}
   if(f.genre)p.set('genre',f.genre);
   if(f.hide_seen)p.set('hide_seen','1');if(f.lang.length)p.set('lang',f.lang.join(','));
-  const d=await api('/api/items?'+p);S.total=d.total;S.items=reset?d.items:S.items.concat(d.items);
+  const d=await api('/api/items?'+p);if(my!==fetchN)return;S.total=d.total;S.items=reset?d.items:S.items.concat(d.items);
 }
 function gridHtml(){
-  if(!S.total){const f=S.f,act=f.q||f.cat||f.year||f.genre||f.status||f.hide_seen||f.lang.length;
-    return `<div class="card"><p>${f.q?'Niets gevonden voor “'+esc(f.q)+'”.':'Niets gevonden.'}</p><div class="row">${act?'<button id="fclr">Filters wissen</button>':''}${f.q?'<button id="towatch">Op de zoeklijst zetten</button>':''}</div></div>`}
-  return `<div class="mut" style="margin-bottom:8px">${plural(S.total,'titel','titels')}</div><div class="grid">${S.items.map(tile).join('')}</div>`+
+  if(!S.total){const f=S.f,act=f.q||f.cat||f.year||f.status||f.hide_seen||f.lang.length;
+    return `<div class="card"><p>${f.q?'Niets gevonden voor “'+esc(f.q)+'”.':'Niets gevonden.'}</p><div class="row">${S.view==='nieuw'&&f.days&&!f.q?'<button id="alld">Toon alle periodes</button>':''}${act?'<button id="fclr">Filters wissen</button>':''}${f.q?'<button id="towatch">Op de zoeklijst zetten</button>':''}</div></div>`}
+  return `<div class="mut" style="margin-bottom:8px">${plural(S.total,'titel','titels')}${S.view==='nieuw'&&S.f.days&&!S.f.q?' · '+({1:'vandaag',7:'laatste 7 dagen',30:'laatste 30 dagen'}[S.f.days]||''):''}</div><div class="grid">${S.items.map(tile).join('')}</div>`+
    (S.items.length<S.total?'<p><button id="more">Meer laden</button></p>':'');
 }
 async function paint(){
+  if(!$('#grid'))return;
   $('#grid').innerHTML=gridHtml();
   const mb=$('#more');if(mb)mb.onclick=async()=>{await fetchItems(false);paint()};
-  const fc=$('#fclr');if(fc)fc.onclick=()=>{Object.assign(S.f,{q:'',cat:'',year:'',genre:'',status:'',hide_seen:false,lang:[]});localStorage.setItem('lang','[]');go()};
+  const ad=$('#alld');if(ad)ad.onclick=()=>{S.f.days=0;localStorage.setItem('days',0);go()};
+  const fc=$('#fclr');if(fc)fc.onclick=()=>{Object.assign(S.f,{q:'',cat:'',year:'',status:'',hide_seen:false,lang:[]});localStorage.setItem('lang','[]');localStorage.setItem('hs','0');go()};
   const tw=$('#towatch');if(tw)tw.onclick=async()=>{const q=S.f.q;S.f.q='';S.view='watch';history.pushState({v:'watch'},'','#watch');await go();$('#wq').value=q;$('#wq').focus()};
 }
 let qt;
@@ -411,15 +444,16 @@ function bindFilterBtn(){$('#fbtn').onclick=e=>e.currentTarget.setAttribute('ari
 function searchBox(){return `<input id="q" placeholder="Zoeken…" value="${esc(S.f.q)}" style="min-width:200px">`}
 // Tijdens het ophalen het raster dimmen.
 async function load(){const g=$('#grid');if(g){g.style.opacity='.45';g.setAttribute('aria-busy','true')}
-  await fetchItems();paint();const h=$('#grid');if(h){h.style.opacity='';h.removeAttribute('aria-busy')}}
+  try{await fetchItems();paint()}finally{const h=$('#grid');if(h){h.style.opacity='';h.removeAttribute('aria-busy')}}}
 function bindSearch(cb){cb=cb||load;$('#q').oninput=e=>{S.f.q=e.target.value;clearTimeout(qt);qt=setTimeout(cb,300)}}
 async function loadLangs(){
   const f=S.f,nw=S.view==='nieuw',p=new URLSearchParams({facet:'lang',kind:nw?f.kind:S.view,q:f.q});
   if(nw){if(f.days&&!f.q)p.set('days',f.days)}else{if(f.status)p.set('status',f.status);if(f.year)p.set('year',f.year);if(f.cat)p.set('cat',f.cat)}
   if(f.hide_seen)p.set('hide_seen','1');if(f.genre)p.set('genre',f.genre);
   const map=Object.fromEntries((await api('/api/facets?'+p)).rows.map(x=>[x.id,x.n]));
+  if(!$('#langs'))return;
   f.lang.forEach(l=>{if(!(l in map))map[l]=0});
-  $('#langs').innerHTML=(Object.keys(map).length?'<span class="mut">Taal:</span>':'')+Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([l,n])=>`<button class="chip ${f.lang.includes(l)?'on':''}" data-l="${esc(l)}">${l==='MULTI'?'Meertalig':l==='OVERIG'?'Overig':esc(l)} <span style="opacity:.7">${n.toLocaleString(LOC)}</span></button>`).join('')+(f.lang.length?'<button class="chip" id="lclr">✕ alle talen</button>':'');
+  $('#langs').innerHTML=(Object.keys(map).length?'<span class="mut">Taal:</span>':'')+Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([l,n])=>`<button class="chip ${f.lang.includes(l)?'on':''}" aria-pressed="${f.lang.includes(l)}" data-l="${esc(l)}">${l==='MULTI'?'Meertalig':l==='OVERIG'?'Overig':esc(l)} <span style="opacity:.7">${n.toLocaleString(LOC)}</span></button>`).join('')+(f.lang.length?'<button class="chip" id="lclr">✕ alle talen</button>':'');
   const set=v=>{f.lang=v;localStorage.setItem('lang',JSON.stringify(v));go()};
   document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>set(f.lang.includes(b.dataset.l)?f.lang.filter(x=>x!==b.dataset.l):f.lang.concat(b.dataset.l)));
   const c=$('#lclr');if(c)c.onclick=()=>set([]);
@@ -429,14 +463,11 @@ function hideSeenBox(){return `<label class="mut"><input type="checkbox" id="hs"
 async function vNieuw(){
   const f=S.f;
   $('#main').innerHTML=`<div class="bar">${searchBox()}
-    ${[['all','Alles'],['vod','Films'],['series','Series']].map(([k,n])=>`<button class="chip ${f.kind===k?'on':''}" aria-pressed="${f.kind===k}" data-k="${k}">${n}</button>`).join('')}
-    <span class="sp"></span><label class="mut">Toegevoegd <select id="days">${[[0,'Altijd'],[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen']].map(([k,n])=>`<option value="${k}" ${+f.days===k?'selected':''}>${n}</option>`).join('')}</select></label>
-    ${filterBtn()}<div class="flt"><select id="gn" aria-label="Genre"></select>${hideSeenBox()}</div></div><div class="bar flt" id="langs"></div><p class="mut" id="qnote" style="margin:0 0 8px"></p><div id="grid"></div>`;
+    ${filterBtn()}<div class="flt"><select id="gn" aria-label="Genre"></select><label class="mut">Toegevoegd <select id="days">${[[0,'Altijd'],[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen']].map(([k,n])=>`<option value="${k}" ${+f.days===k?'selected':''}>${n}</option>`).join('')}</select></label>${hideSeenBox()}</div></div><div class="bar flt" id="langs"></div><p class="mut" id="qnote" style="margin:0 0 8px"></p><div id="grid"></div>`;
   bindFilterBtn();
-  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{f.kind=b.dataset.k;vNieuw()});
   $('#days').onchange=e=>{f.days=+e.target.value;localStorage.setItem('days',f.days);vNieuw()};
   $('#gn').onchange=e=>{f.genre=e.target.value;vNieuw()};
-  $('#hs').onchange=e=>{f.hide_seen=e.target.checked;vNieuw()};
+  $('#hs').onchange=e=>{f.hide_seen=e.target.checked;localStorage.setItem('hs',f.hide_seen?'1':'0');vNieuw()};
   const re=async()=>{$('#qnote').textContent=f.q&&f.days?'Zoeken kijkt in het hele aanbod, los van de periode.':'';loadLangs();loadGenres();await load()};
   bindSearch(re);await re();
 }
@@ -463,9 +494,10 @@ async function facets(again){
   if(f.cat&&!c.rows.some(r=>String(r.id)===String(f.cat))){f.cat='';reset=true}
   if(f.year&&!y.rows.some(r=>String(r.id)===String(f.year))){f.year='';reset=true}
   if(reset&&!again)return facets(true);
+  if(!$('#cat'))return;
   fillGenres(gn.rows);
   const tot=c.rows.reduce((x,r)=>x+r.n,0);
-  $('#cat').innerHTML=`<option value="">Alle categorieën (${c.rows.length} · ${tot.toLocaleString(LOC)} titels)</option>`+c.rows.map(r=>`<option value="${esc(r.id)}" ${String(f.cat)===String(r.id)?'selected':''}>${esc(cleanCat(r.name))} (${r.n.toLocaleString(LOC)})</option>`).join('');
+  $('#cat').innerHTML=`<option value="">Alle categorieën (${c.rows.length} · ${tot.toLocaleString(LOC)} titels)</option>`+Object.entries(c.rows.reduce((g,r)=>((g[grp(r.name)]=g[grp(r.name)]||[]).push(r),g),{})).map(([g,rs])=>`<optgroup label="${esc(g)}">${rs.map(r=>`<option value="${esc(r.id)}" ${String(f.cat)===String(r.id)?'selected':''}>${esc(cleanCat(r.name))} (${r.n.toLocaleString(LOC)})</option>`).join('')}</optgroup>`).join('');
   $('#yr').innerHTML=`<option value="">Alle jaren</option>`+y.rows.map(r=>`<option value="${esc(r.id)}" ${String(f.year)===String(r.id)?'selected':''}>${esc(r.id)} (${r.n.toLocaleString(LOC)})</option>`).join('');
 }
 async function vBrowse(){
@@ -475,20 +507,21 @@ async function vBrowse(){
     <select id="yr" aria-label="Jaar"></select>
     <select id="cat" aria-label="Categorie" style="max-width:340px"></select>
     <select id="gn" aria-label="Genre"></select>
-    <select id="st" aria-label="Status">${[['','Alles'],['unseen','Niet gezien'],['want','Mijn lijst'],['bezig','Bezig'],['seen','Gezien'],['ignore','Genegeerd']].map(([k,n])=>`<option value="${k}" ${f.status===k?'selected':''}>${n}</option>`).join('')}</select>
-    <select id="ord" aria-label="Sorteren">${[['new','Nieuwste'],['name','Naam'],['rating','Beoordeling'],['year','Jaar']].map(([k,n])=>`<option value="${k}" ${f.order===k?'selected':''}>${n}</option>`).join('')}</select>
+    <select id="st" aria-label="Status">${[['','Status: alles'],['unseen','Niet gezien'],['want','Mijn lijst'],['bezig','Bezig'],['seen','Gezien'],['ignore','Genegeerd']].map(([k,n])=>`<option value="${k}" ${f.status===k?'selected':''}>${n}</option>`).join('')}</select>
+    <select id="ord" aria-label="Sorteren">${[['new','Sorteer: nieuwste'],['name','Sorteer: naam'],['rating','Sorteer: beoordeling'],['year','Sorteer: jaar']].map(([k,n])=>`<option value="${k}" ${f.order===k?'selected':''}>${n}</option>`).join('')}</select>
     ${hideSeenBox()}</div></div><div class="bar flt" id="langs"></div><div id="grid"></div>`;
   bindFilterBtn();
   const re=async()=>{await facets();loadLangs();await load()};
   $('#gn').onchange=e=>{f.genre=e.target.value;re()};
   $('#cat').onchange=e=>{f.cat=e.target.value;re()};$('#yr').onchange=e=>{f.year=e.target.value;re()};
   $('#st').onchange=e=>{f.status=e.target.value;re()};
-  $('#ord').onchange=e=>{f.order=e.target.value;re()};$('#hs').onchange=e=>{f.hide_seen=e.target.checked;re()};
+  $('#ord').onchange=e=>{f.order=e.target.value;localStorage.setItem('ord_'+S.view,f.order);re()};$('#hs').onchange=e=>{f.hide_seen=e.target.checked;localStorage.setItem('hs',f.hide_seen?'1':'0');re()};
   bindSearch(re);await re();
 }
 function grp(n){const m=n.split(/[┃|│｜]/);return m.length>1?m[0].trim().toUpperCase():'Overig'}
 async function vWatch(){
   const d=await api('/api/watch'),m=S.meta;
+  if(S.view!=='watch')return;
   const warn=[];
   if(!d.alerts)warn.push('WhatsApp is nog niet gekoppeld: stel het in bij <button class="chip" data-go="set" data-stab="meldingen">Instellingen → Meldingen</button> of kies bij Profielen een ander kanaal.');
   if(!d.phone)warn.push('Kies waar je meldingen heen gaan bij <button class="chip" data-go="set" data-stab="gezin">Instellingen → Profielen</button>');
@@ -509,7 +542,7 @@ async function vWatch(){
   $('#wq').onkeydown=e=>{if(e.key==='Enter')$('#wadd').click()};
   $('#wtest').onclick=async()=>{if(!await sure('Testbericht versturen?','Er gaat nu echt een bericht naar de meldingen van dit profiel.','Versturen'))return;const r=await post('/api/watch/test',{});toast(r.ok?'Testbericht verstuurd.':'Verzenden mislukt. Controleer nummer en koppeling.')};
   document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=async()=>{await post('/api/watch/'+b.dataset.wa,{active:!b.classList.contains('on')});vWatch()});
-  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=async()=>{if(await sure('Van de zoeklijst verwijderen?','Je krijgt voor deze titel geen meldingen meer.')){await fetch('/api/watch/'+b.dataset.wd,{method:'DELETE'});vWatch()}});
+  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=async()=>{if(await sure('Van de zoeklijst verwijderen?','Je krijgt voor deze titel geen meldingen meer.')){await del('/api/watch/'+b.dataset.wd);vWatch()}});
 }
 function langOrder(kind){
   const m=S.meta,tot={};let ord;
@@ -519,9 +552,10 @@ function langOrder(kind){
   return Object.keys(tot).sort((a,b)=>rank(a)-rank(b)||tot[b]-tot[a]);
 }
 function vCats(){
-  const m=S.meta,open=S.openGroups||(S.openGroups=new Set()),NM={};m.kinds.forEach(k=>NM[k]=langOrder(k));
-  $('#main').innerHTML=`<p class="mut">Verborgen categorieën verdwijnen voor <b>${esc(m.profile.name)}</b> uit de lijst én uit de tv-app. Er wordt niets verwijderd. Klap een taal open voor losse categorieën.</p>
-   <p class="mut">Met ▲ ▼ bepaal je de volgorde van de talen in de tv-app, apart voor films en series (na de ★-categorieën). Binnen een taal staat alles alfabetisch. De tv-app laat de nieuwe volgorde zien na de volgende verversing van de lijst.</p>`+
+  const k0=focusKey(),m=S.meta,open=S.openGroups||(S.openGroups=new Set()),NM={};m.kinds.forEach(k=>NM[k]=langOrder(k));
+  $('#main').innerHTML=`<p class="mut">Verborgen categorieën verdwijnen voor <b>${esc(m.profile.name)}</b> uit de lijst én uit de tv-app. Er wordt niets verwijderd.</p>
+   <details class="mut" style="margin-bottom:8px"><summary>Uitleg over volgorde en talen</summary><p>Klap een taal open voor losse categorieën. Met ▲ ▼ bepaal je de volgorde van de talen in de tv-app, apart voor films en series (na de ★-categorieën). Binnen een taal staat alles alfabetisch. De tv-app laat de nieuwe volgorde zien na de volgende verversing van de lijst.</p></details>
+   <div class="bar"><input id="cat-q" type="search" placeholder="Zoek een categorie…" aria-label="Zoek een categorie" value="${esc(S.catq||'')}"></div><p class="mut" id="cat-none" hidden>Geen categorie gevonden.</p>`+
    m.kinds.map(k=>{
      const names=NM[k],groups={};m.cats[k].forEach(c=>(groups[grp(c.name)]=groups[grp(c.name)]||[]).push(c));
      return `<div class="card"><h3>${k==='vod'?'Films':'Series'}</h3>`+Object.entries(groups).sort((a,b)=>names.indexOf(a[0])-names.indexOf(b[0])).map(([g,cs])=>{
@@ -529,20 +563,26 @@ function vCats(){
        const gid=k+':'+g,isOpen=open.has(gid),lbl=g.replace(/"/g,'');
        return `<div class="lg"><button class="lg-t" data-lg="${esc(gid)}" aria-expanded="${isOpen}"><i aria-hidden="true">▾</i><span class="mut">${names.indexOf(g)+1}.</span><b>${esc(g)}</b></button>
          <button class="chip" data-mv="${esc(g)}" data-k2="${k}" data-dir="-1" title="hoger" aria-label="${esc(lbl)} hoger">▲</button><button class="chip" data-mv="${esc(g)}" data-k2="${k}" data-dir="1" title="lager" aria-label="${esc(lbl)} lager">▼</button>
-         <button class="sw ${!vis?'':vis<cs.length?'part':'on'}" role="switch" aria-checked="${!vis?'false':vis<cs.length?'mixed':'true'}" aria-label="Hele groep ${esc(g)}" data-grp="${k}" data-ids="${esc(cs.map(c=>c.id).join(','))}" data-off="${esc(cs.filter(c=>c.hidden).map(c=>c.id).join(','))}" title="${vis&&vis<cs.length?'deels aan: tik verbergt de hele groep':'hele groep aan/uit'}"></button>
-         <span class="mut cn">${plural(cs.length,'categorie','categorieën')} · ${plural(tot,'titel','titels')} · ${vis} zichtbaar${new7?' · +'+new7+' deze week':''}</span></div>
+         <button class="sw ${!vis?'':vis<cs.length?'part':'on'}" role="switch" aria-checked="${!vis?'false':vis<cs.length?'mixed':'true'}" aria-label="Hele groep ${esc(g)}" data-grp="${k}" data-ids="${esc(cs.map(c=>c.id).join(','))}" data-off="${esc(cs.filter(c=>c.hidden).map(c=>c.id).join(','))}" title="${vis&&vis<cs.length?'deels aan: tik zet de hele groep aan':'hele groep aan/uit'}"></button>
+         <span class="mut cn">${plural(cs.length,'categorie','categorieën')} · ${plural(tot,'titel','titels')} · ${vis} van ${cs.length} zichtbaar${new7?' · +'+new7+' deze week':''}</span></div>
          <table ${isOpen?'':'hidden'}>${cs.map(c=>`<tr><td>${esc(cleanCat(c.name))}</td><td class="mut">${plural(c.n,'titel','titels')}</td><td class="mut">${c.new7?'+'+c.new7+' deze week':''}</td>
          <td><button class="sw ${c.hidden?'':'on'}" role="switch" aria-checked="${!c.hidden}" aria-label="${esc(c.name)}" data-k="${k}" data-c="${esc(c.id)}"></button></td></tr>`).join('')}</table>`}).join('')+`</div>`}).join('');
   document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{const id=b.dataset.lg,on=!open.has(id);on?open.add(id):open.delete(id);b.setAttribute('aria-expanded',on);b.parentElement.nextElementSibling.hidden=!on});
+  const flt=()=>{const w=(S.catq||'').toLowerCase().trim();
+    document.querySelectorAll('#main .lg').forEach(lg=>{const t=lg.nextElementSibling;let hit=0;t.querySelectorAll('tr').forEach(r=>{const ok=!w||r.cells[0].textContent.toLowerCase().includes(w);r.hidden=!ok;if(ok)hit++});
+      lg.hidden=!!w&&!hit;t.hidden=w?!hit:!open.has(lg.querySelector('[data-lg]').dataset.lg)});
+    document.querySelectorAll('#main .card').forEach(c=>c.hidden=!!w&&![...c.querySelectorAll('.lg')].some(l=>!l.hidden));
+    $('#cat-none').hidden=!w||[...document.querySelectorAll('#main .lg')].some(l=>!l.hidden)};
+  $('#cat-q').oninput=e=>{S.catq=e.target.value;flt()};flt();refocus(k0);
   document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async e=>{e.preventDefault();e.stopPropagation();
     const names=NM[b.dataset.k2],i=names.indexOf(b.dataset.mv),j=i+(+b.dataset.dir);if(i<0||j<0||j>=names.length)return;
     [names[i],names[j]]=[names[j],names[i]];
     await post('/api/profiles/'+m.profile.id,{lang_order:names,kind:b.dataset.k2});await loadMeta();vCats()});
   document.querySelectorAll('.sw[data-grp]').forEach(b=>b.onclick=async e=>{e.preventDefault();
-    const kind=b.dataset.grp,ids=b.dataset.ids.split(','),off=b.dataset.off?b.dataset.off.split(','):[],hide=!!b.getAttribute('aria-checked')&&b.getAttribute('aria-checked')!=='false';
+    const kind=b.dataset.grp,ids=b.dataset.ids.split(','),off=b.dataset.off?b.dataset.off.split(','):[],hide=b.getAttribute('aria-checked')==='true';
     const set=(l,hidden)=>l.length?post('/api/hidden',{kind,cat_ids:l,hidden}):0;
     const n=hide?ids.length-off.length:0;
-    if(n>5&&!confirm(n+' categorieën verbergen, ook op de tv?'))return;
+    if(n>5&&!await sure(n+' categorieën verbergen?','Ze verdwijnen ook van de tv. Je kunt dit ongedaan maken.','Verbergen'))return;
     await set(ids,hide);await loadMeta();vCats();
     toast(hide?'Hele groep verborgen, ook op de tv.':'Hele groep weer zichtbaar.',async()=>{
       await set(off,true);await set(ids.filter(i=>!off.includes(i)),false);await loadMeta();if(S.view==='cats')vCats()})});
@@ -554,10 +594,10 @@ function provCard(p){
   const days=p.exp_date?Math.ceil((+p.exp_date*1000-Date.now())/864e5):null;
   const expTxt=days===null?'onbekend':new Date(+p.exp_date*1000).toLocaleDateString(LOC)+(days<0?' (verlopen)':' ('+days+' dag'+(days===1?'':'en')+')');
   const c=p.counts||{};
-  return `<div class="card pv ${p.enabled?'':'off'}"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0;flex:1">${esc(p.name)} <span class="mut" style="font-weight:400">${esc(statusText(p.status)||'?')} · ${esc(p.url)} · ${esc(p.user)}</span></h3>
+  return `<div class="card pv ${p.enabled?'':'off'}"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0;flex:1">${esc(p.name)} <span class="mut" style="font-weight:400">${[statusText(p.status),p.url,p.user].filter(Boolean).map(esc).join(' · ')}</span></h3>
     <span class="mut">actief</span><button class="sw ${p.enabled?'on':''}" data-pa="${p.id}" title="abonnement aan/uit"></button></div>
     <p style="margin:4px 0">Loopt af: <b class="${days!==null&&days<=14?'err':''}">${expTxt}</b></p>
-    <p style="margin:4px 0">Lijnen: <b>${esc(p.max_lines)}</b> lijn(en) toegestaan, provider meldt <b>${esc(p.reported_lines??'?')}</b>${p.active_cons!=null?' · nu in gebruik: <b>'+esc(p.active_cons)+'</b>':''}</p>
+    <p style="margin:4px 0">Lijnen: <b>${plural(p.max_lines,'lijn','lijnen')}</b> toegestaan${p.reported_lines!=null?', provider meldt <b>'+esc(p.reported_lines)+'</b>':''}${p.active_cons!=null?' · nu in gebruik: <b>'+esc(p.active_cons)+'</b>':''}</p>
     <p style="margin:4px 0">Aanbod: <b>${(c.vod||0).toLocaleString(LOC)}</b> films · <b>${(c.series||0).toLocaleString(LOC)}</b> series</p>
     <p class="mut" style="margin:4px 0">Laatst opgehaald: ${fmtTime(p.last_sync)}${p.last_error?` · <span class="err" title="${esc(p.last_error)}">${esc(errText(p.last_error))}</span>`:''}</p>
     <div class="row"><button data-pe="${p.id}">Bewerken</button><button data-pt="${p.id}">Testen</button><button data-pr="${p.id}">Nu ophalen</button><button class="danger" data-pd="${p.id}">Verwijderen</button></div></div>`;
@@ -565,6 +605,8 @@ function provCard(p){
 function provForm(p){
   const n=!p;p=p||{name:'',url:'',user:'',max_lines:1,enabled:true};
   $('#modal').innerHTML=`<div class="modal" id="ov"><div class="sheet" style="display:block;max-width:560px"><h3 style="margin:0">${n?'Abonnement toevoegen':'Abonnement bewerken'}</h3>
+    ${n?`<label class="fld">M3U-link plakken<input id="pf-m3u" placeholder="http://host/get.php?username=…&password=…&type=m3u_plus" autocomplete="off" spellcheck="false">
+      <span class="mut">Een Xtream-M3U-link (get.php) vult server, gebruikersnaam en wachtwoord hieronder zelf in.</span></label>`:''}
     <label class="fld">Naam<input id="pf-name" value="${esc(p.name)}" placeholder="bv. Provider A"></label>
     <label class="fld">Server-URL<input id="pf-url" value="${esc(p.url)}" placeholder="http://host:poort"></label>
     <label class="fld">Gebruikersnaam<input id="pf-user" value="${esc(p.user)}" autocomplete="off"></label>
@@ -574,11 +616,21 @@ function provForm(p){
     <label class="mut"><input type="checkbox" id="pf-en" ${p.enabled?'checked':''}> actief</label>
     <p id="pf-msg" class="mut"></p>
     <div class="row"><button id="pf-save" style="background:var(--acc);color:#04111f;font-weight:600">Opslaan</button><button id="pf-test">Testen</button><button id="pf-x">Annuleren</button></div></div></div>`;
-  const close=()=>{$('#modal').innerHTML=''};
-  $('#pf-x').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+  const close=()=>{if(history.state?.item==='form')return history.back();$('#modal').innerHTML=''};
+  history.pushState({v:S.view,item:'form'},'',location.hash);
+  $('#pf-x').onclick=close;let dirty=false;$('#ov').oninput=()=>{dirty=true};
+  $('#ov').dataset.form='1';$('#ov')._esc=async()=>{if(!dirty||await sure('Formulier sluiten?','Wat je hebt ingevuld gaat verloren.','Sluiten'))close()};
+  const m3u=$('#pf-m3u');
+  if(m3u)m3u.oninput=()=>{const msg=$('#pf-msg'),t=m3u.value.trim();if(!t)return;
+    try{const u=new URL(t),q=u.searchParams;
+      if(!q.get('username')||!q.get('password'))throw 0;
+      $('#pf-url').value=u.origin;$('#pf-user').value=q.get('username');$('#pf-pass').value=q.get('password');
+      if(!$('#pf-name').value)$('#pf-name').value=u.hostname;
+      msg.className='mut';msg.innerHTML='<span class="okc">Link herkend</span>: controleer de velden en kies Testen of Opslaan.'}
+    catch(e){msg.className='mut';msg.innerHTML='<span class="err">Dit is geen Xtream-link met gebruikersnaam en wachtwoord. Een gewone M3U-lijst wordt (nog) niet ondersteund.</span>'}};
   const val=()=>({name:$('#pf-name').value.trim(),url:$('#pf-url').value.trim(),user:$('#pf-user').value.trim(),pass:$('#pf-pass').value,max_lines:Math.max(1,parseInt($('#pf-lines').value)||1),enabled:$('#pf-en').checked});
   $('#pf-test').onclick=async()=>{
-    if(!confirm('Testen gebruikt kort een verbinding (lijn) bij de provider. Doorgaan?'))return;
+    if(!await sure('Verbinding testen?','Dit gebruikt kort een lijn bij de provider.','Testen',false))return;
     const v=val(),msg=$('#pf-msg');msg.className='mut';msg.textContent='testen…';
     try{const r=await post('/api/providers/test',(!n&&!v.pass)?{id:p.id}:{url:v.url,user:v.user,pass:v.pass});
       msg.innerHTML=r.ok?`<span class="okc">Verbinding ok</span> · ${esc((r.info||{}).status||'')} · max. ${esc((r.info||{}).max_connections??'?')} verbindingen`:`<span class="err">${esc(r.error||'mislukt')}</span>`}
@@ -606,6 +658,9 @@ function settingsTabs(){
   bar.innerHTML=STABS.map(([k,n])=>`<button class="chip" data-stab="${k}">${n}</button>`).join('');
   const panes={};STABS.forEach(([k])=>{const d=document.createElement('div');d.className='spane';d.dataset.pane=k;panes[k]=d});
   items.forEach(x=>(panes[x.dataset.sec]||panes.koppelingen).appendChild(x));
+  Object.values(panes).forEach(p=>{const adv=[...p.children].filter(x=>x.dataset.adv!==undefined);if(!adv.length)return;
+    const d=document.createElement('details');d.className='fold';d.dataset.fold='adv';d.open=localStorage.getItem('fold_adv')==='1';d.innerHTML='<summary class="chip">Geavanceerd: versies, filmavond en controles</summary><div class="foldbody"></div>';
+    d.lastElementChild.append(...adv);p.appendChild(d)});
   m.innerHTML='';m.append(bar,...Object.values(panes));
   showSTab(localStorage.getItem('set_tab'));
 }
@@ -613,15 +668,17 @@ function showSTab(tab){
   if(!STABS.some(t=>t[0]===tab))tab=S.nprov===0?'aanbod':'apparaat';
   localStorage.setItem('set_tab',tab);
   document.querySelectorAll('#stabs button').forEach(b=>{b.classList.toggle('on',b.dataset.stab===tab);b.setAttribute('aria-pressed',b.dataset.stab===tab)});
-  document.querySelectorAll('.spane').forEach(p=>p.hidden=p.dataset.pane!==tab);
+  document.querySelectorAll('.spane').forEach(p=>p.hidden=p.dataset.pane!==tab);showTab($('#stabs'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stab]');if(!b)return;
   if(S.view==='set'&&$('#stabs')){showSTab(b.dataset.stab);scrollTo(0,0)}else localStorage.setItem('set_tab',b.dataset.stab)},true);
 async function vSet(){
+  if(S.view!=='set')return;
   const m=S.meta,p=m.profile,keepY=$('#stabs')?scrollY:0;
   let pd={providers:[],tmdb:m.tmdb||{}};
   const srvLang=(await api('/api/lang').catch(()=>({}))).lang||'nl';
   try{pd=await api('/api/providers')}catch(e){}
+  if(S.view!=='set')return;
   S.nprov=(pd.providers||[]).length;
   const T=pd.tmdb||{};
   $('#main').innerHTML=`
@@ -648,7 +705,7 @@ async function vSet(){
   <div class="bar sec" data-sec="aanbod" data-ord="1" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Abonnementen</h3><button id="pv-add">+ Abonnement toevoegen</button></div>
   <div data-sec="aanbod" data-ord="2">${pd.providers.length?pd.providers.map(provCard).join(''):'<div class="card"><p class="mut">Nog geen abonnementen. Voeg er een toe.</p></div>'}
   <p class="mut">Volgende check: ${fmtTime(m.next_sync)} · de lijst wordt alleen opgehaald als er een lijn vrij is (volgens het ingestelde maximum per abonnement).</p></div>
-  <div class="card" data-sec="aanbod" data-ord="3"><h3>TMDB</h3>
+  <div class="card" data-sec="koppelingen" data-ord="2"><h3>TMDB</h3>
     <p>Sleutel: ${T.enabled?`<b class="okc">actief</b> <span class="mut">(bron: ${esc(TMDB_SRC[T.source]||T.source)})</span>`:'<b>niet actief</b>'}</p>
     ${T.enabled?`<p>Aanvullen van jaar, poster en beoordeling: nog <b>${(T.todo||0).toLocaleString(LOC)}</b> titels te gaan.</p><p class="mut">Loopt rustig op de achtergrond (ca. 3 aanvragen per seconde). Titels in verborgen categorieën worden overgeslagen.</p>`:''}
     <div class="bar"><input id="tm-key" type="password" autocomplete="new-password" placeholder="Nieuwe TMDB-token of -sleutel" style="min-width:280px">
@@ -658,6 +715,8 @@ async function vSet(){
     <p class="mut">Deze toepassing gebruikt de TMDB-API maar wordt niet ondersteund of gecertificeerd door TMDB.</p></div>
   <div class="card" data-sec="koppelingen" data-ord="9"><h3>Ophaallog</h3>${m.runs.length?fold('ophaallog',`<span>${m.runs.length} regels · laatste ${fmtTime(m.runs[0].started)}</span>${m.runs[0].finished&&!m.runs[0].ok?' <span class="err">mislukt</span>':''}`,`<table>${m.runs.map(r=>`<tr><td>${fmtTime(r.started)}</td><td>${r.kind==='vod'?'Films':'Series'}</td>
     <td>${r.ok?`<span class="okc">ok</span> · ${r.total} titels · +${r.added} −${r.removed}${r.kind==='series'?' · '+r.updated+' bijgewerkt':''}`:r.finished?`<span class="err" title="${esc(r.error)}">${esc(errText(r.error))}</span>`:'bezig…'}</td></tr>`).join('')}</table>`):'<p class="mut">Nog niets opgehaald.</p>'}</div>
+  <div class="card" data-sec="apparaat" data-ord="5"><h3>Pincode op Beheer</h3><p class="mut">${S.pin&&S.pin.set?'Beheer is beschermd met een pincode.':'Zonder pincode kan iedereen die deze pagina opent ook abonnementen en profielen wijzigen.'}</p>
+    <div class="row"><button id="pin-set">${S.pin&&S.pin.set?'Pincode wijzigen':'Pincode instellen'}</button>${S.pin&&S.pin.set?'<button id="pin-lock">Nu vergrendelen</button>':''}</div></div>
   <div id="ext-set"></div>`;
   $('#srvlang').value=srvLang;$('#srvlang').onchange=async e=>{const r=await post('/api/lang',{lang:e.target.value});toast(r.ok?'Opgeslagen':r.error||'Niet gelukt')};
   (async()=>{let h='';for(const f of EXT.settings){try{h+=await f()}catch(e){}}const el=$('#ext-set');if(el){el.innerHTML=h;EXT.bind.forEach(f=>{try{f()}catch(e){}})}try{settingsTabs();if(keepY)scrollTo(0,keepY)}catch(e){console.error(e)}})();
@@ -668,23 +727,25 @@ async function vSet(){
   const PV=id=>pd.providers.find(x=>String(x.id)===String(id));
   $('#pv-add').onclick=()=>provForm(null);
   document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>provForm(PV(b.dataset.pe)));
-  document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{await post('/api/providers/'+b.dataset.pa,{enabled:!b.classList.contains('on')});vSet()});
+  document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{const p=PV(b.dataset.pa),on=b.classList.contains('on'),set=async v=>{await post('/api/providers/'+b.dataset.pa,{enabled:v});await loadMeta();vSet()};
+    if(on){const c=p.counts||{};if(!await sure('Abonnement “'+p.name+'” uitzetten?',`${(c.vod||0).toLocaleString(LOC)} films en ${(c.series||0).toLocaleString(LOC)} series van dit abonnement verdwijnen uit de lijst en van de tv.`,'Uitzetten'))return}
+    await set(!on);toast(on?'Abonnement uitgezet.':'Abonnement aangezet.',()=>set(on))});
   document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=async()=>{
-    if(!confirm('Testen gebruikt kort een verbinding (lijn) bij de provider. Doorgaan?'))return;
+    if(!await sure('Verbinding testen?','Dit gebruikt kort een lijn bij de provider.','Testen',false))return;
     b.disabled=true;try{const r=await post('/api/providers/test',{id:+b.dataset.pt}),i=r.info||{};
-      alert(r.ok?`Verbinding ok.\nStatus: ${statusText(i.status)||'?'}\nVerloopt: ${i.exp_date?new Date(i.exp_date*1000).toLocaleDateString(LOC):'onbekend'}\nMax. verbindingen: ${i.max_connections??'?'}\nIn gebruik: ${i.active_cons??'?'}`:'Test mislukt: '+(r.error||'onbekende fout'))}
+      sure(r.ok?'Verbinding ok':'Test mislukt',r.ok?`Status: ${statusText(i.status)||'?'}\nVerloopt: ${i.exp_date?new Date(i.exp_date*1000).toLocaleDateString(LOC):'onbekend'}\nMax. verbindingen: ${i.max_connections??'?'}\nIn gebruik: ${i.active_cons??'?'}`:(r.error||'De provider gaf geen antwoord. Controleer adres en inloggegevens.'),'Sluiten',false)}
     catch(e){toast('Test mislukt.')}b.disabled=false});
   document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=async()=>{const r=await post('/api/providers/'+b.dataset.pr+'/refresh',{});b.textContent=r.ok?'Gestart…':'Mislukt';setTimeout(async()=>{await loadMeta();vSet()},4000)});
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{const p=PV(b.dataset.pd);
-    if(await sure('Abonnement “'+(p?p.name:'')+'” verwijderen?','De titels van dit abonnement verdwijnen uit de lijst. Je kijkstatus (gezien, zoeklijst) blijft bewaard.','Abonnement verwijderen')){await fetch('/api/providers/'+b.dataset.pd,{method:'DELETE'});await loadMeta();vSet()}});
+    if(await sure('Abonnement “'+(p?p.name:'')+'” verwijderen?','De titels van dit abonnement verdwijnen uit de lijst. Je kijkstatus (gezien, zoeklijst) blijft bewaard.','Abonnement verwijderen')){await del('/api/providers/'+b.dataset.pd);await loadMeta();vSet()}});
   const tm=(r,t)=>{$('#tm-msg').innerHTML=r.ok?`<span class="okc">${t}</span>`:`<span class="err">${esc(r.error||'mislukt')}</span>`};
   $('#tm-save').onclick=async()=>{const v=$('#tm-key').value.trim();if(!v)return;
     const r=await post('/api/tmdb',v.length>40?{token:v}:{key:v});if(r.ok){await loadMeta();vSet()}else tm(r,'')};
   $('#tm-test').onclick=async()=>{$('#tm-msg').textContent='testen…';tm(await post('/api/tmdb/test',{}),'Verbinding met TMDB ok')};
-  $('#tm-clr').onclick=async()=>{if(confirm('TMDB-sleutel verwijderen? Aanvullen van posters en beoordelingen stopt.')){await post('/api/tmdb',{clear:true});await loadMeta();vSet()}};
+  $('#tm-clr').onclick=async()=>{if(await sure('TMDB-sleutel verwijderen?','Aanvullen van posters en beoordelingen stopt.')){await post('/api/tmdb',{clear:true});await loadMeta();vSet()}};
   document.querySelectorAll('[data-nm]').forEach(i=>i.onchange=async()=>{const n=i.value.trim();if(!n)return;await post('/api/profiles/'+i.dataset.nm,{name:n});await loadMeta()});
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const q=m.profiles.find(x=>String(x.id)===b.dataset.del);if(await sure('Profiel “'+(q?q.name:'')+'” verwijderen?','Gezien, Mijn lijst, playlists en instellingen van dit profiel verdwijnen. Dit kan niet ongedaan worden gemaakt.','Profiel verwijderen')){await fetch('/api/profiles/'+b.dataset.del,{method:'DELETE'});await loadMeta();vSet()}});
-  $('#addp').onclick=async()=>{const n=$('#np').value.trim();if(!n)return;await post('/api/profiles',{name:n,copy_from:$('#cp').value||null});await loadMeta();vSet()};
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const q=m.profiles.find(x=>String(x.id)===b.dataset.del);if(await sure('Profiel “'+(q?q.name:'')+'” verwijderen?','Gezien, Mijn lijst, playlists en instellingen van dit profiel verdwijnen. Dit kan niet ongedaan worden gemaakt.','Profiel verwijderen')){await del('/api/profiles/'+b.dataset.del);await loadMeta();vSet()}});
+  $('#addp').onclick=async()=>{const n=$('#np').value.trim();if(!n)return;const r=await post('/api/profiles',{name:n,copy_from:$('#cp').value||null});if(r.ok===false)return toast(r.error||'Het profiel is niet toegevoegd.');await loadMeta();vSet()};
 }
 
 async function openItem(id){
@@ -692,10 +753,11 @@ async function openItem(id){
   const openS=new Set([...document.querySelectorAll('.seas[open]')].map(e=>e.dataset.s)),hadS=!!$('.seas');
   const foc=open&&document.activeElement?.dataset,fq=!foc?'':foc.st?`[data-st="${foc.st}"]`:foc.ep?`[data-ep="${foc.ep}"]`:'';
   if(!open){
-    S.opener=id;
+    S.opener=id;S.back=document.activeElement;S.backKey=focusKey(S.back);
     if(!history.state?.item)history.pushState({v:S.view,item:id},'',location.hash);
-    $('#modal').innerHTML='<div class="modal" id="ov"><div class="sheet"><p class="mut">laden…</p><button id="close">Sluiten</button></div></div>';
-    $('#close').onclick=closeItem;
+    const known=(S.items||[]).find(x=>String(x.id)===String(id));
+    $('#modal').innerHTML=`<div class="modal" id="ov"><div class="sheet" aria-busy="true">${known?`<div class="poster">${known.poster?`<img src="/img/${known.id}" alt="" onerror="this.remove()">`:''}</div><div class="body"><h2 style="margin:0">${esc(titleOf(known))}</h2><p class="mut">Gegevens ophalen…</p><button id="close">Sluiten</button></div>`:'<p class="mut">laden…</p><button id="close">Sluiten</button>'}</div></div>`;
+    $('#close').onclick=closeItem;$('#ov').dataset.id=id;
   }
   let d;
   try{d=await api('/api/item/'+id);if(!d||!d.name)throw new Error('geen titel')}
@@ -708,7 +770,7 @@ async function openItem(id){
   const info=d.info||{},name=titleOf(d);
   const btn=(st,l,tip)=>{const on=d.status===st||(d.extra||[]).includes(st);return `<button class="chip ${on?'on':''}" ${tip?`title="${tip}"`:''} aria-pressed="${on}" data-st="${st}">${l}</button>`};
   $('#modal').innerHTML=`<div class="modal" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(name)}">
-    <div class="acts">${window.listMenu?listMenu(d):btn('want','Mijn lijst')}${d.kind==='series'?btn('bezig','Bezig'):''}${btn('seen','Gezien','Sneltoets G')}${btn('ignore','Negeer')}<button id="close" aria-label="Sluiten" title="Sluiten">✕</button></div>
+    <div class="acts">${window.listMenu?listMenu(d):btn('want','Mijn lijst')}${d.kind==='series'||d.status==='bezig'||(d.extra||[]).includes('bezig')?btn('bezig','Bezig'):''}${btn('seen','Gezien','Sneltoets G')}${btn('ignore','Negeer')}<button id="close" aria-label="Sluiten" title="Sluiten">✕</button></div>
     <div class="poster">${d.poster?`<img src="/img/${d.id}" onerror="this.remove()">`:''}<span>${esc(name)}</span></div>
     <div class="body"><h2 style="margin:0">${esc(name)}</h2>
       <div class="mut">${[d.year,d.rating?'★ '+d.rating.toFixed(1):'',d.cat&&cleanCat(d.cat),info.duration,info.genre].filter(Boolean).map(esc).join(' · ')}</div>
@@ -719,31 +781,44 @@ async function openItem(id){
       <div id="ext">${EXT.detail.map(f=>{try{return f(d)||''}catch(e){return ''}}).join('')}</div>
       <details class="det" id="det" ${det?'open':''}><summary>Meer: versies en koppelingen</summary><div id="det-body"><div class="mut">Voor het eerst gezien: ${fmtDate(d.first_seen)}</div></div></details></div>
   </div></div>`;
+  const vb=$('#ext .vwbox'),eps=$('#ov .eps');if(vb&&eps)eps.before(vb);
   // Technische zaken horen onder "Meer".
   const body=$('#det-body');
   ['[data-vs-root]'].forEach(q=>$('#ext').querySelectorAll(q).forEach(el=>body.appendChild(el)));
   $('#ext').querySelectorAll('a[href^="https://trakt.tv"]').forEach(a=>body.appendChild(a.parentElement));
-  $('#ov').scrollTop=y;
+  $('#ov').dataset.id=id;$('#ov').scrollTop=y;
   if(!open)$('#close').focus({preventScroll:true});else if(fq)$(fq)?.focus({preventScroll:true});
   const er=$('#epretry');if(er)er.onclick=()=>openItem(id);
   $('#close').onclick=closeItem;$('#ov').onclick=e=>{if(e.target.id==='ov')closeItem()};
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
-    await post('/api/state',{kind:d.kind,ext_id:d.ext_id,toggle:b.dataset.st});await openItem(id);
-    const on=!b.classList.contains('on'),n={want:'Mijn lijst',bezig:'Bezig',seen:'Gezien',ignore:'Genegeerd'}[b.dataset.st];
-    toast(on?(b.dataset.st==='want'?'Toegevoegd aan Mijn lijst, ook op de tv.':'Gemarkeerd als '+n+' voor '+S.meta.profile.name+'.'):n+' uitgezet.',
-      async()=>{await post('/api/state',{kind:d.kind,ext_id:d.ext_id,toggle:b.dataset.st});if($('#ov'))await openItem(id);else await refreshGrid()})});
+    const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    document.querySelectorAll('[data-st]').forEach(x=>x.disabled=true);
+    let r;try{r=await post('/api/state',{kind:d.kind,ext_id:d.ext_id,toggle:b.dataset.st})}catch(e){await reopen(id);throw e}
+    await reopen(id);if(r.ok===false)return;
+    const n={want:'Mijn lijst',bezig:'Bezig',seen:'Gezien',ignore:'Genegeerd'}[b.dataset.st];
+    const eps=Object.values(d.seasons||{}).reduce((n,x)=>n+x.length,0);
+    toast(on&&b.dataset.st==='seen'&&d.kind==='series'&&eps?'Alle '+eps+' afleveringen als gezien gemarkeerd.':on?(b.dataset.st==='want'?'Toegevoegd aan Mijn lijst, ook op de tv.':'Gemarkeerd als '+n+' voor '+S.meta.profile.name+'.'):n+' uitgezet.',
+      async()=>{await post('/api/state',{kind:d.kind,ext_id:d.ext_id,set:r.prev});if($('#ov'))await reopen(id);else if($('#grid'))await refreshGrid();else go()})});
   document.querySelectorAll('[data-ep]').forEach(b=>b.onclick=async()=>{
-    await post('/api/episodes',{ids:[b.dataset.ep],status:b.classList.contains('on')?null:'seen'});await openItem(id)});
+    await post('/api/episodes',{ids:[b.dataset.ep],status:b.classList.contains('on')?null:'seen'});await reopen(id)});
   document.querySelectorAll('[data-season]').forEach(b=>b.onclick=async()=>{
-    const ids=d.seasons[b.dataset.season].map(e=>e.id),before=d.seasons[b.dataset.season].filter(e=>!e.seen).map(e=>e.id);
-    await post('/api/episodes',{ids,status:'seen'});openItem(id);
-    if(before.length)toast('Seizoen '+b.dataset.season+' als gezien gemarkeerd.',async()=>{await post('/api/episodes',{ids:before,status:null});openItem(id)})});
+    const eps=d.seasons[b.dataset.season],ids=eps.map(e=>e.id),n=b.dataset.season;
+    if(b.dataset.set==='unseen'){const was=eps.filter(e=>e.seen).map(e=>e.id);if(!was.length)return;
+      await post('/api/episodes',{ids:was,status:null});reopen(id);
+      toast('Seizoen '+n+' op ongezien gezet.',async()=>{await post('/api/episodes',{ids:was,status:'seen'});reopen(id)});return}
+    const before=eps.filter(e=>!e.seen).map(e=>e.id);if(!before.length)return;
+    await post('/api/episodes',{ids:before,status:'seen'});reopen(id);
+    toast('Seizoen '+n+' als gezien gemarkeerd.',async()=>{await post('/api/episodes',{ids:before,status:null});reopen(id)})});
+
 }
+// Na een wijziging opnieuw tekenen, maar alleen als ditzelfde venster nog open staat.
+const reopen=id=>$('#ov')?.dataset.id===String(id)?openItem(id):($('#ov')?null:refreshGrid());
 function seasonsHtml(d,openS){
   const list=Object.entries(d.seasons||{});
   if(!list.length)return '<p class="mut">De afleveringen zijn nog niet opgehaald. <button class="chip" id="epretry">Opnieuw proberen</button></p>';
+  const first=(list.find(([,eps])=>eps.some(e=>!e.seen))||list[0])[0];
   return `<div class="eps">${list.map(([s,eps])=>`<details class="seas" data-s="${esc(s)}" ${(openS&&openS.has(s))?'open':''}><summary><b>Seizoen ${esc(s)}</b><span class="mut">${eps.filter(e=>e.seen).length} van ${eps.length} gezien</span></summary>
-    <div class="row"><button data-season="${esc(s)}" class="chip">Alles in dit seizoen gezien</button></div>
+    <div class="row">${eps.every(e=>e.seen)?`<button data-season="${esc(s)}" data-set="unseen" class="chip">Seizoen ongezien</button>`:`<button data-season="${esc(s)}" data-set="seen" class="chip">Seizoen gezien</button>`}</div>
     ${eps.map(e=>`<div class="ep"><button class="sw ${e.seen?'on':''}" role="switch" aria-checked="${!!e.seen}" aria-label="Gezien: aflevering ${e.num}" data-ep="${esc(e.id)}"></button><span>${epTitle(e)==='Aflevering '+e.num?esc(epTitle(e)):e.num+'. '+esc(epTitle(e))}</span></div>`).join('')}</details>`).join('')}</div>`;
 }
 // Sluiten gaat via de geschiedenis, zodat de terugknop van de telefoon hetzelfde doet.
@@ -754,10 +829,10 @@ function closeItem(){
 async function refreshGrid(){if(!$('#grid'))return;const y=scrollY;await fetchItems(true,S.items.length);paint();scrollTo(0,y);
   if(!$('#ov')&&S.opener){$(`.tile[data-id="${S.opener}"]`)?.focus({preventScroll:true})}}
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&$('#ov')&&!$('dialog[open]')){const m=$('#ov .lm[open],#ov .vwd[open]');if(m){m.open=false;m.querySelector('summary')?.focus();return}return closeItem()}
+  if(e.key==='Escape'&&$('#ov')&&!$('dialog[open]')){if($('#ov')._esc){e.preventDefault();return $('#ov')._esc()}const m=$('#ov .lm[open],#ov .vwd[open],#ov .vwsel[open]');if(m){m.open=false;m.querySelector('summary')?.focus();return}return closeItem()}
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
   if(e.key==='/'){const q=$('#main input[id$="q"]');if(q&&!$('#ov')){e.preventDefault();q.focus()}}
-  else if($('#ov')&&(e.key==='g'||e.key==='l'))$(e.key==='g'?'[data-st="seen"]':'#modal [data-lm="want"]')?.click();
+  else if($('#ov')&&(e.key==='g'||e.key==='l'))$('#modal [data-st="'+(e.key==='g'?'seen':'want')+'"]')?.click();
 });
 (async()=>{const hm=location.hash.match(/token=([\w-]+)/);
   if(hm){await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:hm[1]})}).catch(()=>{});history.replaceState(null,'',location.pathname)}
@@ -766,23 +841,28 @@ document.addEventListener('keydown',e=>{
 // Schakelaars en velden een naam geven, en de pagina achter een venster stilzetten.
 (()=>{
   const set=(e,k,v)=>{if(e.getAttribute(k)!==v)e.setAttribute(k,v)};
-  let was=false,back=null;
+  let was=false;
   const run=()=>{
-    document.querySelectorAll('.card h3').forEach(h=>set(h,'aria-level','2'));
-    document.querySelectorAll('[data-fav],[data-lfav]').forEach(b=>{set(b,'aria-pressed',String(b.classList.contains('on')));set(b,'aria-label','Favoriet')});
+    document.querySelectorAll('.card h3,#main h3').forEach(h=>set(h,'aria-level','2'));
+    document.querySelectorAll('[data-fav],[data-lfav]').forEach(b=>{set(b,'aria-pressed',String(b.classList.contains('on')));if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label','Favoriet')});
     document.querySelectorAll('button.sw').forEach(b=>{set(b,'role','switch');set(b,'aria-checked',b.classList.contains('part')?'mixed':String(b.classList.contains('on')));
       if(!b.getAttribute('aria-label'))set(b,'aria-label',b.title||b.closest('tr,.ep,.bar')?.textContent.trim().slice(0,80)||'aan/uit')});
     document.querySelectorAll('input:not([type=hidden]),select,textarea').forEach(f=>{if(!f.closest('label')&&!f.getAttribute('aria-label'))f.setAttribute('aria-label',f.placeholder||f.title||f.options?.[0]?.text||'Invoer')});
     const sheet=$('#modal .sheet, #modal .hsheet'),open=!!$('#modal').firstElementChild;
     if(sheet&&!sheet.hasAttribute('role')){set(sheet,'role','dialog');set(sheet,'aria-modal','true');set(sheet,'aria-label',sheet.querySelector('h2,h3')?.textContent.trim()||'Venster');
       if(!sheet.contains(document.activeElement))sheet.querySelector('input,button,select')?.focus({preventScroll:true})}
-    if(open&&!was)back=document.activeElement;
-    if(!open&&was){setTimeout(()=>{const t=(back&&back.isConnected&&back!==document.body)?back:$(`.tile[data-id="${S.opener}"]`)||$('#main');t.focus({preventScroll:true})},60)}
+    if(open&&!was&&!S.back){S.back=document.activeElement;S.backKey=focusKey(S.back)}
+    if(!open&&was){setTimeout(()=>{const t=(S.back&&S.back.isConnected&&S.back!==document.body)?S.back:(S.backKey&&$(S.backKey))||$(`.tile[data-id="${S.opener}"]`)||$('#main');S.back=null;t.focus({preventScroll:true})},60)}
     was=open;
-    ['#side','#shell','#tabbar'].forEach(q=>{const e=$(q);if(e.inert!==open)e.inert=open});
+    if(!open&&S.lastKey&&document.activeElement===document.body&&Date.now()-S.lastT<3000){const el=$(S.lastKey);if(el&&!el.disabled)el.focus({preventScroll:true})}
+    const drawer=phone.matches&&document.body.classList.contains('sb-open');
+    [['#side',open||(phone.matches&&!drawer)],['#shell',open||drawer],['#tabbar',open||drawer]].forEach(([q,v])=>{const e=$(q);if(e.inert!==v)e.inert=v});
     document.body.style.overflow=open?'hidden':'';
   };
   new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  phone.addEventListener('change',run);run();
+  document.addEventListener('click',e=>{const b=e.target.closest('button,[data-kb]');if(!b||b.closest('#tabbar,#side'))return;const k=focusKey(b);if(!k)return;S.lastKey=k;S.lastT=Date.now();
+    setTimeout(()=>{if(document.activeElement===document.body&&!$('#modal').firstElementChild)($(k)||$('#main')).focus({preventScroll:true})},1600)},true);
 })();
 
 // Wis-kruisje (✕) rechts in zoekvelden

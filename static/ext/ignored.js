@@ -11,7 +11,7 @@ EXT.views.push({id:'genegeerd',label:'Genegeerd',async render(el){
     <input id="ig-q" placeholder="Zoeken…" value="${esc(st.q)}"><button id="ig-go">Zoeken</button>
     ${rows.length?'<button class="chip" id="ig-all">Alles terugzetten ('+rows.length+')</button>':''}</div>
     ${rows.length?`<table style="width:100%;border-collapse:collapse">${rows.map(i=>`<tr style="border-bottom:1px solid var(--line)">
-      <td style="padding:6px"><a href="#" data-gi="${i.id}"><b>${esc(cleanName(i.name))}</b></a><div class="mut">${i.kind==='series'?'Serie':'Film'}${i.year?' · '+esc(i.year):''}${i.cat?' · '+esc(cleanCat(i.cat)):''}</div></td>
+      <td style="padding:6px"><a href="#" data-gi="${i.id}"><b>${esc(titleOf(i))}</b></a><div class="mut">${i.kind==='series'?'Serie':'Film'}${i.year?' · '+esc(i.year):''}${i.cat?' · '+esc(cleanCat(i.cat)):''}</div></td>
       <td style="text-align:right"><button class="chip" data-gu="${esc(i.kind)}|${esc(i.ext_id)}">↩ Terugzetten</button></td></tr>`).join('')}</table>`:'<p class="mut">Niets genegeerd.</p>'}
     ${(r.total||0)>rows.length?`<p class="mut">De eerste ${rows.length} van ${r.total} worden getoond; zoek om te verfijnen.</p>`:''}`;
   const redo=()=>EXT.views.find(v=>v.id==='genegeerd').render(el);
@@ -21,7 +21,7 @@ EXT.views.push({id:'genegeerd',label:'Genegeerd',async render(el){
   el.querySelectorAll('[data-gi]').forEach(a=>a.onclick=e=>{e.preventDefault();openItem(a.dataset.gi)});
   el.querySelectorAll('[data-gu]').forEach(b=>b.onclick=async()=>{const[k,e]=b.dataset.gu.split('|');await post('/api/state',{kind:k,ext_id:e,status:null});redo();
     toast('Teruggezet, ook op de tv.',async()=>{await post('/api/state',{kind:k,ext_id:e,status:'ignore'});if(S.view==='genegeerd')redo()})});
-  const all=$('#ig-all');if(all)all.onclick=async()=>{if(!confirm(`${rows.length} titels terugzetten?`))return;
+  const all=$('#ig-all');if(all)all.onclick=async()=>{if(!await sure(`${rows.length} titels terugzetten?`,'Ze verschijnen weer in de lijsten en op de tv.','Terugzetten',false))return;
     for(const i of rows)await post('/api/state',{kind:i.kind,ext_id:i.ext_id,status:null});redo();
     toast(rows.length+' titels teruggezet.',async()=>{for(const i of rows)await post('/api/state',{kind:i.kind,ext_id:i.ext_id,status:'ignore'});if(S.view==='genegeerd')redo()})};
 }});

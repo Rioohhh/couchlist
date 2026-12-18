@@ -60,8 +60,8 @@ function bind(){
   on.onclick=async()=>{await post('/api/trakt/switch',{on:!on.classList.contains('on')});reload()};
   const sv=$('#tr-save');
   if(sv)sv.onclick=async()=>{const r=await post('/api/trakt/app',{client_id:$('#tr-id').value,client_secret:$('#tr-sec').value});
-    $('#tr-m').innerHTML=r.ok?'<span class="okc">opgeslagen</span>':'<span class="err">mislukt</span>';setTimeout(reload,500)};
-  const cl=$('#tr-clr');if(cl)cl.onclick=async()=>{if(confirm('Trakt-app wissen? Koppelingen werken dan niet meer.')){await post('/api/trakt/app',{clear:true});reload()}};
+    $('#tr-m').innerHTML=r.ok?'<span class="okc">opgeslagen</span>':'<span class="err">Niet opgeslagen. Controleer het Client-ID.</span>';setTimeout(reload,500)};
+  const cl=$('#tr-clr');if(cl)cl.onclick=async()=>{if(await sure('Trakt-app wissen?','Koppelingen werken dan niet meer.','Wissen')){await post('/api/trakt/app',{clear:true});reload()}};
   document.querySelectorAll('[data-tp]').forEach(c=>{
     const pid=+c.dataset.tp,m=c.querySelector('[data-m]');
     const say=h=>{if(m)m.innerHTML=h};
@@ -69,11 +69,11 @@ function bind(){
     c.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
       const a=b.dataset.a;say('bezig…');
       try{
-        if(a==='on'){const r=await post('/api/trakt/connect',{profile_id:pid});if(!r.ok){say('<span class="err">'+esc(r.error||'mislukt')+'</span>');return}reload()}
+        if(a==='on'){const r=await post('/api/trakt/connect',{profile_id:pid});if(!r.ok){say('<span class="err">'+esc(r.error||'Verbinden is niet gelukt. Controleer het Client-ID.')+'</span>');return}reload()}
         else if(a==='check'){const r=await post('/api/trakt/check',{profile_id:pid});if(!r.linked&&r.err)say('<span class="err">'+esc(r.err)+'</span>');else if(!r.linked)say('nog niet bevestigd op Trakt');else reload()}
         else if(a==='sync'){await post('/api/trakt/sync',{profile_id:pid});say('<span class="okc">gestart</span>');setTimeout(reload,4000)}
-        else if(a==='off'){if(confirm('Trakt-koppeling van dit profiel verwijderen?')){await post('/api/trakt/disconnect',{profile_id:pid});reload()}else say('')}
-      }catch(e){say('<span class="err">mislukt</span>')}
+        else if(a==='off'){if(await sure('Trakt ontkoppelen?','De koppeling van dit profiel wordt verwijderd.','Ontkoppelen')){await post('/api/trakt/disconnect',{profile_id:pid});reload()}else say('')}
+      }catch(e){say('<span class="err">Trakt is niet bereikbaar. Probeer het zo nog eens.</span>')}
     });
   });
   schedule();

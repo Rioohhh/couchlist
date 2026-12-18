@@ -15,8 +15,7 @@ const badgesOf=i=>[i.quality?badge(i.quality,'color:var(--acc)'):'',i.lang_tag?b
     try{
       const b=[];
       if(i.quality)b.push(i.quality);
-      if(i.lang_tag)b.push(i.lang_tag);
-      if(i.versions>1)b.push(i.versions+' versies');
+      if(i.versions>1)b.push(i.versions+' versies');else if(i.lang_tag&&i.lang_tag!=='NL')b.push(i.lang_tag);
       // Onder de titel in plaats van over de poster: daar staat alleen de status.
       if(b.length)h=h.replace(/(<div class="s">)([^<]*)/,(m,a,t)=>a+[t,...b.map(esc)].filter(Boolean).join(' · '));
     }catch(e){}
@@ -71,7 +70,7 @@ document.addEventListener('click',async e=>{
   }
   if(t.id==='vs-tmsave'){
     const id=+t.dataset.id,v=q('#vs-tmid').value.trim();
-    if(!v&&!confirm('TMDB-koppeling verwijderen?'))return;
+    if(!v&&!await sure('TMDB-koppeling verwijderen?','De titel is daarna niet meer gekoppeld.','Verwijderen'))return;
     t.disabled=true;
     const r=await post('/api/versions/tmdb',{item_id:id,tmdb:v,group:q('#vs-tmgrp').checked});
     if(r.ok)openItem(id);else{t.disabled=false;q('#vs-tmres').innerHTML=`<span class="err">${esc(r.error||'mislukt')}</span>`}
@@ -83,7 +82,7 @@ const CRIT={'lang,quality':'Eerst taal, dan kwaliteit','quality,lang':'Eerst kwa
 EXT.settings.push(async()=>{
   const r=await api('/api/versions/prefs');
   VS.noise=r.noise;
-  return `<div class="card" data-sec="aanbod" data-ord="4"><h3>Versies &amp; kwaliteit</h3>
+  return `<div class="card" data-sec="aanbod" data-ord="4" data-adv><h3>Versies &amp; kwaliteit</h3>
     <p class="mut">${(r.stats.items||0).toLocaleString(LOC)} titels in ${(r.stats.groups||0).toLocaleString(LOC)} groepen; ${(r.stats.multi||0).toLocaleString(LOC)} titels hebben meer dan één versie.
     Met <b>Eén versie per titel</b> toont het profiel (en de tv) alleen de beste versie volgens de volgorde hieronder.</p>
     <div style="overflow-x:auto"><table class="stack">${r.profiles.map(p=>`<tr data-vs-p="${p.id}"><td>👤 ${esc(p.name)}</td>

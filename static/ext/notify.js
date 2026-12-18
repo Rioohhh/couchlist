@@ -48,7 +48,7 @@ async function build(){
   const profCards=c.profiles.map(p=>`<div data-slot="notify" data-pid="${p.id}" data-pf="${p.id}">
     <div class="bar"><label class="mut"><input type="checkbox" data-f="digest" ${p.digest?'checked':''}> Dagelijkse samenvatting van nieuwe titels (na 8 uur)</label></div>
     <div class="bar"><label class="mut">Kanaal <select data-f="channel">${CH.map(([k,n])=>`<option value="${k}" ${p.channel===k?'selected':''}>${n}</option>`).join('')}</select></label>
-    <label class="mut">Stille uren: van <input data-f="qs" type="number" min="0" max="23" value="${hv(p.quiet_start)}" style="width:68px"> tot <input data-f="qe" type="number" min="0" max="23" value="${hv(p.quiet_end)}" style="width:68px"> uur</label>
+    <label class="mut">Stille uren: van <input aria-label="Stil vanaf" data-f="qs" type="number" min="0" max="23" value="${hv(p.quiet_start)}" style="width:68px"> tot <input aria-label="Stil tot" data-f="qe" type="number" min="0" max="23" value="${hv(p.quiet_end)}" style="width:68px"> uur</label>
     <span class="mut">${p.queued?`${p.queued} bericht(en) wachten tot de stille uren voorbij zijn`:'leeg = altijd melden, bv. 23 tot 8'}</span></div>
     ${CH.map(([k])=>chBox(p,k,c.group_name)).join('')}
     <div class="bar"><button data-save>Opslaan</button> <span data-sm class="mut"></span></div>

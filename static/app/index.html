@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1218">
+<title>Couchlist</title>
+<link rel="manifest" href="/static/app/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app/app.css">
+</head>
+<body>
+<header id="top">
+  <h1 id="title">Nu</h1>
+  <button id="prof" class="pill" hidden></button>
+</header>
+<main id="main" tabindex="-1"><p class="mut">Laden…</p></main>
+<nav id="tabs" aria-label="Onderdelen">
+  <button data-tab="nu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span>Nu</span></button>
+  <button data-tab="ontdek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/><path d="M19 17v4M17 19h4"/></svg><span>Ontdek</span></button>
+  <button data-tab="aanbod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M8 7V4h8v3M12 11v4M10 13h4"/></svg><span>Nieuw</span><i class="badge" hidden aria-label="nieuwe titels"></i></button>
+  <button data-tab="lijsten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h9M4 18h9M18 11v7"/><circle cx="16" cy="18" r="2"/></svg><span>Lijsten</span></button>
+  <button data-tab="zoek"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Zoek</span></button>
+</nav>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="/static/app/app.js"></script>
+</body>
+</html>

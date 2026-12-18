@@ -65,11 +65,11 @@ function bars(rows,label,col){
 }
 function monthChart(ms){
   const mx=Math.max(1,...ms.map(x=>x.n)),w=34,h=90;
-  return `<svg viewBox="0 0 ${ms.length*w} ${h+30}" style="width:100%;max-width:560px;display:block">`+ms.map((x,i)=>{
+  return `<svg role="img" aria-label="${esc('Kijken per maand: '+ms.map(x=>MON[+x.m.slice(5)-1]+' '+x.n).join(', '))}" viewBox="0 0 ${ms.length*w} ${h+30}" style="width:100%;max-width:560px;display:block">`+ms.map((x,i)=>{
     const bh=x.n/mx*h,mm=+x.m.slice(5)-1;
     return `<rect x="${i*w+5}" y="${h-bh+14}" width="${w-10}" height="${bh}" rx="3" fill="var(--acc)"><title>${x.m}: ${x.n}</title></rect>
-      <text x="${i*w+w/2}" y="${h-bh+10}" font-size="10" text-anchor="middle" fill="var(--mut)">${x.n||''}</text>
-      <text x="${i*w+w/2}" y="${h+27}" font-size="10" text-anchor="middle" fill="var(--mut)">${MON[mm]}</text>`}).join('')+'</svg>';
+      <text x="${i*w+w/2}" y="${h-bh+10}" font-size="12" text-anchor="middle" fill="var(--mut)">${x.n||''}</text>
+      <text x="${i*w+w/2}" y="${h+27}" font-size="12" text-anchor="middle" fill="var(--mut)">${MON[mm]}</text>`}).join('')+'</svg>';
 }
 function growthChart(g){
   const pts=g.points;if(pts.length<2)return `<p class="mut">${esc(g.name)}: nog te weinig ophaalrondes voor een grafiek${pts.length?' ('+num(pts[0].vod+pts[0].series)+' titels)':''}.</p>`;

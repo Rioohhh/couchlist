@@ -560,7 +560,7 @@ def auth_gate():
     tp = profile_for_token(request_token())
     if tp is not None:
         g.auth_profile = tp
-    if not auth_required() or p == "/" or any(p.startswith(x) for x in AUTH_OPEN):
+    if not auth_required() or p in ("/", "/app", "/app/") or any(p.startswith(x) for x in AUTH_OPEN):
         return None
     if tp is None:
         return jsonify(error="login", login=True), 401
@@ -1280,6 +1280,13 @@ def index():
     return send_file("static/index.html")
 
 
+@app.get("/app", strict_slashes=False)
+def mobile_app():
+    r = send_file("static/app/index.html")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
 @app.get("/manifest.webmanifest")
 def pwa_manifest():
     return send_file("static/manifest.webmanifest", mimetype="application/manifest+json")
@@ -1389,28 +1396,34 @@ def api_state():
     kind, ext = d["kind"], str(d["ext_id"])
     now = int(time.time())
     con = db()
-    if d.get("toggle") in PRIO:
+    cur = con.execute("select status from state where profile_id=? and kind=? and ext_id=?", (p["id"], kind, ext)).fetchone()
+    prev = {r[0] for r in con.execute("select status from state_extra where profile_id=? and kind=? and ext_id=?",
+                                      (p["id"], kind, ext))}
+    if cur and cur[0]:
+        prev.add(cur[0])
+    prev_list = [x for x in PRIO if x in prev]
+    if isinstance(d.get("set"), list) or d.get("toggle") in PRIO:
         # statussen mogen samen actief zijn (gezien + mijn lijst); 'negeer' sluit de rest uit
-        t = d["toggle"]
-        cur = con.execute("select status from state where profile_id=? and kind=? and ext_id=?", (p["id"], kind, ext)).fetchone()
-        act = {r[0] for r in con.execute("select status from state_extra where profile_id=? and kind=? and ext_id=?",
-                                         (p["id"], kind, ext))}
-        if cur and cur[0]:
-            act.add(cur[0])
-        if t in act:
+        t = d.get("toggle")
+        act = set(prev)
+        if isinstance(d.get("set"), list):  # ongedaan maken: precies deze statussen terug
+            act = {x for x in d["set"] if x in PRIO}
+        elif t in act:
             act.discard(t)
         elif t == "ignore":
             act = {"ignore"}
         else:
             act.discard("ignore")
+            if t == "seen":
+                act.discard("bezig")
             act.add(t)
         order = [x for x in PRIO if x in act]
         st = order[0] if order else None
         con.execute("delete from state_extra where profile_id=? and kind=? and ext_id=?", (p["id"], kind, ext))
         for x in order[1:]:
             con.execute("insert into state_extra values(?,?,?,?)", (p["id"], kind, ext, x))
-        newly_seen = "seen" in act and not (cur and cur[0] == "seen")
-        unseen = t == "seen" and "seen" not in act
+        newly_seen = "seen" in act and "seen" not in prev
+        unseen = "seen" in prev and "seen" not in act and (t == "seen" or isinstance(d.get("set"), list))
     else:
         unseen = False
         st = d.get("status") if d.get("status") in PRIO else None
@@ -1444,14 +1457,15 @@ def api_state():
                 "select 1 from state where profile_id=? and kind='ep' and ext_id=? and status='seen'", (p["id"], ep)).fetchone()]
             for ep in new:
                 con.execute("insert or replace into state values(?,?,?,?,?)", (p["id"], "ep", ep, "seen", now))
-            con.execute("insert or replace into meta values(?,?)", (undo_key, json.dumps(new)))
+            if new:
+                con.execute("insert or replace into meta values(?,?)", (undo_key, json.dumps(new)))
             con.commit()
             con.close()
             for ep in new:  # haken pas na de commit, anders blokkeren ze op deze schrijfvergrendeling
                 _hooks("state", p, "ep", ep, "seen")
         except Exception:  # noqa: BLE001
             pass
-    return jsonify(ok=True)
+    return jsonify(ok=True, prev=prev_list)
 
 
 @app.post("/api/episodes")
